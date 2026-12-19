@@ -1,7 +1,7 @@
 # 大肥鱼 · BigFatFish
 
-**面向 TeamSpeak 的 AI 语音点歌与频道助手。**  
-**An AI-powered voice jukebox and channel assistant for TeamSpeak.**
+**内置 TSBot 的 TeamSpeak AI 语音点歌与频道助手。**  
+**An AI-powered voice jukebox and channel assistant for TeamSpeak with integrated TSBot.**
 
 [简体中文](#简体中文) · [English](#english) · [Releases](https://github.com/LittlePeachCN/BigFatFish/releases)
 
@@ -9,8 +9,11 @@
 
 大肥鱼让你在 TeamSpeak 频道里用自然语言点歌、控制播放和与 AI 聊天。喊出唤醒词「大肥鱼」，直接说出想听的歌曲或问题，无需切出游戏。
 
+大肥鱼集成了 **TSBot**，将 TeamSpeak 机器人、语音交互和音乐播放整合到同一个应用中，而不只是向外部歌姬发送点歌指令。
+
 ### 主要功能
 
+- **内置 TSBot** — 集成 TeamSpeak 机器人能力，配合独立的助手与音乐客户端。
 - **语音点歌** — 本地唤醒结合 DeepSeek 自然语言理解。
 - **智能选曲** — 匹配原唱、指定歌手和版本，参考歌曲热度与版本偏好。
 - **内置网易云音乐播放器** — 单曲、歌单、队列、暂停、继续、切歌、插队与换版。
@@ -39,8 +42,11 @@
 
 BigFatFish brings hands-free music requests and AI conversations to TeamSpeak. Say the wake word “大肥鱼” (Dà féi yú), then request a song, control playback or ask a question without leaving your game.
 
+BigFatFish integrates **TSBot**, bringing TeamSpeak bot functionality, voice interaction, and music playback together in one application rather than merely sending requests to an external music bot.
+
 ### Features
 
+- **Integrated TSBot** — built-in TeamSpeak bot functionality with separate assistant and music clients.
 - **Voice-controlled requests** with local wake-word detection and DeepSeek-powered language understanding.
 - **Intelligent song matching** with artist, version, popularity and saved preference signals.
 - **Built-in NetEase Cloud Music playback** supporting songs, playlists, queues, pause, resume, skip, play-next and version switching.
@@ -64,5 +70,5 @@ Designed for Windows x64, with Chinese as the primary voice interaction language
 
 Report issues with the version, reproduction steps and redacted logs. Never publish API keys, login credentials, TeamSpeak passwords, cookies or identity files.
 
-本项目与 TeamSpeak、DeepSeek、网易云音乐无官方关联。第三方组件以各自许可为准。  
-This independent project is unaffiliated with TeamSpeak, DeepSeek or NetEase Cloud Music. Third-party components remain subject to their respective licenses.
+本项目与 TeamSpeak、DeepSeek、网易云音乐无官方关联。TSBot 等第三方组件以各自许可为准。  
+This independent project is unaffiliated with TeamSpeak, DeepSeek or NetEase Cloud Music. Third-party components, including TSBot, remain subject to their respective licenses.
