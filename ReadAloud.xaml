@@ -1,0 +1,31 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="874" Height="618" Background="#F2F6FC" TextElement.FontFamily="Microsoft YaHei UI" TextElement.Foreground="#1B3253">
+ <Grid.Resources>
+  <Style TargetType="Button"><Setter Property="Background" Value="#E6EFFF"/><Setter Property="Foreground" Value="#2057B8"/><Setter Property="Padding" Value="13,8"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="Box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".77"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="TextBox"><Setter Property="BorderBrush" Value="#C8D8EC"/><Setter Property="Padding" Value="8,6"/><Setter Property="FontSize" Value="14"/><Setter Property="Margin" Value="0,4,0,10"/></Style>
+  <Style TargetType="TextBlock"><Setter Property="FontSize" Value="13"/></Style>
+ </Grid.Resources>
+ <Grid Margin="26,20">
+ <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition/><RowDefinition Height="76"/></Grid.RowDefinitions>
+ <StackPanel><TextBlock Text="语音代读" FontSize="24" FontWeight="Bold"/>
+ <TextBlock Name="Scope" Foreground="#526C91" Margin="0,6,0,0"/></StackPanel>
+ <CheckBox Name="Enabled" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="16" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Grid}}" Content="启用频道代读"/>
+ <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="335"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Border Background="White" CornerRadius="12" Padding="18"><StackPanel>
+ <TextBlock Text="代读名单" FontWeight="Bold" FontSize="17"/>
+ <ListBox Name="Users" Margin="0,12,0,12" Height="268" BorderThickness="0" FontSize="14" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+ <UniformGrid Columns="2"><Button Name="New" Content="添加用户" Margin="0,0,5,0"/><Button Name="Delete" Content="移除选中用户" Margin="5,0,0,0"/></UniformGrid>
+ <TextBlock Text="仅当前频道有效，昵称变更不影响代读。" Foreground="#526C91" Margin="0,14,0,0"/>
+ </StackPanel></Border>
+ <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="18"><StackPanel>
+ <TextBlock Text="在线成员" FontSize="15" FontWeight="Bold"/>
+ <ComboBox Name="Online" Height="32" Margin="0,6,0,10"/>
+ <TextBlock Text="TeamSpeak UID  ·  也可手动粘贴"/><TextBox Name="Uid"/>
+ <Grid><TextBlock Text="代读音色"/><CheckBox Name="Active" HorizontalAlignment="Right" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Grid}}" Content="为此人开启" IsChecked="True"/></Grid>
+ <DockPanel Margin="0,8,0,14"><Button Name="Try" DockPanel.Dock="Right" Margin="10,0,0,0" Content="本机试听"/><ComboBox Name="Voice" SelectedIndex="0" VerticalContentAlignment="Center"><ComboBoxItem Content="跟随问答音色"/><ComboBoxItem Content="Stella  女声"/><ComboBoxItem Content="Tide  男声"/></ComboBox></DockPanel>
+ <DockPanel><ComboBox Name="Rate" DockPanel.Dock="Right" Width="82" Height="26"/><TextBlock Text="语速  " DockPanel.Dock="Right" VerticalAlignment="Center"/><TextBlock Text="频道代读音量" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel><DockPanel Margin="0,8,0,12"><TextBlock Name="Percent" DockPanel.Dock="Right" Width="54" TextAlignment="Right"/><Slider Name="Volume" Minimum="5" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/></DockPanel>
+ <StackPanel Orientation="Horizontal"><TextBlock Text="单条上限（1–150 字）" VerticalAlignment="Center"/><TextBox Name="Limit" Width="62" MaxLength="3" Margin="6,0,12,0"/><TextBlock Text="超长消息整条跳过" VerticalAlignment="Center" Foreground="#526C91"/></StackPanel>
+ <TextBlock Text="跳过 @、链接和指令。普通消息将发送给 DeepSeek TTS，正式运行时全频道可听，请先征得成员同意。试听也会产生用量。" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19" Foreground="#526C91"/>
+ </StackPanel></Border></Grid>
+ <Grid Grid.Row="2" Margin="0,12,0,0"><TextBlock Name="Hint" Width="434" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526C91"/>
+ <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><Button Name="Clear" Content="停止并清空代读" Margin="0,0,10,0"/><Button Name="Apply" Content="保存并应用" Background="#245CCA" Foreground="White" Margin="0,0,10,0"/><Button Name="Done" Content="关闭"/></StackPanel></Grid>
+ </Grid></Grid>

@@ -1,0 +1,26 @@
+<Style TargetType="ComboBoxItem">
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+  <Border x:Name="DropRow" Padding="10,7" CornerRadius="4" Background="Transparent" TextElement.Foreground="#E1EBFF"><ContentPresenter/></Border>
+  <ControlTemplate.Triggers>
+   <Trigger Property="IsSelected" Value="True"><Setter TargetName="DropRow" Property="Background" Value="#25406A"/></Trigger>
+   <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="DropRow" Property="Background" Value="#305996"/></Trigger>
+  </ControlTemplate.Triggers>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="ComboBox">
+ <Setter Property="Foreground" Value="#EBF3FF"/>
+ <Setter Property="MaxDropDownHeight" Value="255"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+  <Grid>
+   <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+    <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border CornerRadius="6" Background="#101723" BorderBrush="#3A4B67" BorderThickness="1"><Path Data="M0 0L4 4L8 0" Stroke="#AAC7F5" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/></Border></ControlTemplate></ToggleButton.Template>
+   </ToggleButton>
+   <ContentPresenter Margin="10,0,30,0" IsHitTestVisible="False" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+   <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+    <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxWidth="590" CornerRadius="6" Padding="4" Background="#192334" BorderBrush="#3A4B67" BorderThickness="1">
+     <ScrollViewer MaxHeight="255" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+    </Border>
+   </Popup>
+  </Grid>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
