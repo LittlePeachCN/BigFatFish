@@ -21,10 +21,10 @@
  <ComboBox Name="Online" Height="32" Margin="0,6,0,10"/>
  <TextBlock Text="TeamSpeak UID  ·  也可手动粘贴"/><TextBox Name="Uid"/>
  <Grid><TextBlock Text="代读音色"/><CheckBox Name="Active" HorizontalAlignment="Right" Foreground="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Grid}}" Content="为此人开启" IsChecked="True"/></Grid>
- <DockPanel Margin="0,8,0,14"><Button Name="Try" DockPanel.Dock="Right" Margin="10,0,0,0" Content="本机试听"/><ComboBox Name="Voice" SelectedIndex="0" VerticalContentAlignment="Center"><ComboBoxItem Content="跟随问答音色"/><ComboBoxItem Content="Stella  女声"/><ComboBoxItem Content="Tide  男声"/></ComboBox></DockPanel>
+ <DockPanel Margin="0,8,0,14"><Button Name="Try" DockPanel.Dock="Right" Margin="10,0,0,0" Content="本机试听"/><ComboBox Name="Voice" SelectedIndex="0" VerticalContentAlignment="Center"/></DockPanel>
  <DockPanel><ComboBox Name="Rate" DockPanel.Dock="Right" Width="82" Height="26"/><TextBlock Text="语速  " DockPanel.Dock="Right" VerticalAlignment="Center"/><TextBlock Text="频道代读音量" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel><DockPanel Margin="0,8,0,12"><TextBlock Name="Percent" DockPanel.Dock="Right" Width="54" TextAlignment="Right"/><Slider Name="Volume" Minimum="5" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/></DockPanel>
  <StackPanel Orientation="Horizontal"><TextBlock Text="单条上限（1–150 字）" VerticalAlignment="Center"/><TextBox Name="Limit" Width="62" MaxLength="3" Margin="6,0,12,0"/><TextBlock Text="超长消息整条跳过" VerticalAlignment="Center" Foreground="#526C91"/></StackPanel>
- <TextBlock Text="跳过 @、链接和指令。普通消息将发送给 DeepSeek TTS，正式运行时全频道可听，请先征得成员同意。试听也会产生用量。" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19" Foreground="#526C91"/>
+ <TextBlock Text="跳过 @、链接和指令。代读使用所选服务，失败回退 DeepSeek，正式运行时全频道可听，请先征得成员同意。试听也会产生用量。" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19" Foreground="#526C91"/>
  </StackPanel></Border></Grid>
  <Grid Grid.Row="2" Margin="0,12,0,0"><TextBlock Name="Hint" Width="434" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526C91"/>
  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><Button Name="Clear" Content="停止并清空代读" Margin="0,0,10,0"/><Button Name="Apply" Content="保存并应用" Background="#245CCA" Foreground="White" Margin="0,0,10,0"/><Button Name="Done" Content="关闭"/></StackPanel></Grid>

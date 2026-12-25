@@ -1,0 +1,38 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="960" Height="690" Background="#F2F6FC" TextElement.FontFamily="Microsoft YaHei UI" TextElement.Foreground="#1B3253">
+ <Grid.Resources>
+  <Style TargetType="Button"><Setter Property="Background" Value="#E6EFFF"/><Setter Property="Foreground" Value="#2057B8"/><Setter Property="Padding" Value="13,8"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Name="Box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="7"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".77"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="TextBox"><Setter Property="BorderBrush" Value="#C8D8EC"/><Setter Property="Padding" Value="8,6"/><Setter Property="FontSize" Value="14"/><Setter Property="Margin" Value="0,4,0,10"/></Style>
+  <Style TargetType="TextBlock"><Setter Property="FontSize" Value="13"/></Style>
+ </Grid.Resources>
+ <Grid Margin="26,22">
+ <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="64"/><RowDefinition Height="*"/><RowDefinition Height="58"/><RowDefinition Height="48"/></Grid.RowDefinitions>
+ <StackPanel><TextBlock Text="语音合成" FontSize="24" FontWeight="Bold"/><TextBlock Text="管理服务账户与音色档案，在语音代读中为每个 TS UID 独立绑定。" Foreground="#526C91" Margin="0,6,0,0"/></StackPanel>
+ <Border Grid.Row="1" CornerRadius="10" Background="White" Padding="16,12">
+ <DockPanel><TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Text="大肥鱼问答音色" FontWeight="Bold" FontSize="15" Margin="0,0,18,0"/>
+ <Button DockPanel.Dock="Right" Name="TryAssistant" Content="试听问答" Margin="12,0,0,0"/>
+ <TextBlock DockPanel.Dock="Right" Name="Backup" VerticalAlignment="Center" Foreground="#526C91" Margin="12,0,0,0"/>
+ <ComboBox Name="Service" VerticalContentAlignment="Center"/></DockPanel></Border>
+ <Grid Grid.Row="2" Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+ <Border Background="White" CornerRadius="12" Padding="18,14"><StackPanel>
+ <TextBlock Text="服务账户" FontWeight="Bold" FontSize="17" Margin="0,0,0,10"/>
+ <TextBlock Text="百炼 API Key"/><PasswordBox Name="QKey" Margin="0,4,0,9" Padding="7" MaxLength="512"/>
+ <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="132"/></Grid.ColumnDefinitions>
+ <StackPanel Margin="0,0,8,0"><TextBlock Text="业务空间 ID"/><TextBox Name="Workspace" MaxLength="63"/></StackPanel>
+ <StackPanel Grid.Column="1"><TextBlock Text="地域"/><ComboBox Name="Region" Height="33" Margin="0,4,0,0" VerticalContentAlignment="Center"><ComboBoxItem Content="北京"/><ComboBoxItem Content="新加坡"/><ComboBoxItem Content="法兰克福"/></ComboBox></StackPanel></Grid>
+ <Border Height="1" Background="#DCE7F7" Margin="0,12,0,18"/>
+ <TextBlock Text="火山引擎 · 语音服务 API Key"/><PasswordBox Name="VKey" Margin="0,4,0,9" Padding="7" MaxLength="512"/>
+ <TextBlock Text="同一平台的档案共用账户，每份档案有独立的模型与音色 ID。密钥在本机加密保存。" TextWrapping="Wrap" Foreground="#526C91" LineHeight="20" Margin="0,10,0,0"/>
+ </StackPanel></Border>
+ <Border Grid.Column="2" Background="White" CornerRadius="12" Padding="18,14"><StackPanel>
+ <DockPanel Margin="0,0,0,10"><TextBlock Text="音色档案" FontWeight="Bold" FontSize="17" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Name="New" Content="新增" Margin="0,0,8,0"/><Button Name="Delete" Content="删除"/></StackPanel></DockPanel>
+ <ComboBox Name="Profiles" Height="33" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+ <TextBlock Text="档案名称（例如：小陈）"/><TextBox Name="VoiceName" MaxLength="48"/>
+ <TextBlock Text="语音平台"/><ComboBox Name="ProfileProvider" Height="30" Margin="0,4,0,8" VerticalContentAlignment="Center"><ComboBoxItem Content="千问 · 阿里云百炼"/><ComboBoxItem Content="豆包 · 火山引擎"/></ComboBox>
+ <TextBlock Text="模型 ID / 资源 ID"/>
+ <ComboBox Name="Model" IsEditable="True" Height="33" Margin="0,4,0,9" VerticalContentAlignment="Center"/>
+ <TextBlock Text="音色 ID（Voice / Speaker）"/><TextBox Name="VoiceId" MaxLength="256"/>
+ <TextBlock Text="使用与模型匹配、已获授权的音色。每次保存一个档案。" TextWrapping="Wrap" Foreground="#526C91" LineHeight="19"/>
+ </StackPanel></Border></Grid>
+ <TextBlock Grid.Row="3" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526C91" LineHeight="21" Text="定制音色不可用时，该条消息改用 DeepSeek；其他成员的绑定不变。试听和回退都可能产生 API 用量。"/>
+ <DockPanel Grid.Row="4" VerticalAlignment="Center"><StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button Name="Try" Content="试听档案" Margin="8,0"/><Button Name="Apply" Content="保存并应用" Background="#245CCA" Foreground="White" Margin="0,0,8,0"/><Button Name="Done" Content="关闭"/></StackPanel><TextBlock Name="Hint" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#526C91" Text="填写后保存，再到语音代读中绑定 UID。"/></DockPanel>
+ </Grid></Grid>

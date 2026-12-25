@@ -98,7 +98,7 @@ partial class Fish {
    case "note":AddNote(e.key,e.text);return;
    case "reader_voice":SaveReaderVoice(e.key,e.text);return;
    case "reader_stop":StopAnswer();return;
-   case "reader_audio":LocalAudio(e.state,e.data,true);return;
+   case "reader_audio":if(requestedStop)return;LocalAudio(e.state,e.data,true);return;
    case "audio":LocalAudio(e.state,e.data);return;
    case "cue":if(On("Chime")&&(mode=="dry"||mode=="probe")&&DateTime.UtcNow>=localUntil)PlayCue();return;
    case "channel":if(mode=="list"&&e.item!=null)channels.Add(e.item);return;

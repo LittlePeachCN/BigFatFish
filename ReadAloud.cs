@@ -10,8 +10,11 @@ public class ReadUser {
  public string uid,name,voice;
  public bool enabled=true;
  public override string ToString(){
-  return (enabled?"":"[暂停] ")+(String.IsNullOrEmpty(name)?uid:name)+"    ·    "+(voice=="tide"?"Tide":voice=="stella"?"Stella":"跟随问答");
+  return (enabled?"":"[暂停] ")+(String.IsNullOrEmpty(name)?uid:name)+"    ·    "+(voice=="tide"?"Tide":voice=="stella"?"Stella":voice=="qwen"?"千问":voice=="volc"?"火山":"跟随问答");
  }
+}
+public class ReaderRow {
+ public ReadUser User;public string Label;public override string ToString(){return Label;}
 }
 public class ReadOptions {
  public bool enabled=false;
@@ -54,33 +57,42 @@ partial class Fish{
   rate.SelectedIndex=rates.Contains(book.reader.rate)?Array.IndexOf(rates,book.reader.rate):2;
   var limit=(TextBox)g.FindName("Limit");
   var hint=(TextBlock)g.FindName("Hint");
-  var voices=new[]{"default","stella","tide"};
+  Func<ReadUser> selectedUser=()=>list.SelectedItem is ReaderRow?((ReaderRow)list.SelectedItem).User:null;
+  Func<string> selectedVoice=()=>voice.SelectedItem is VoiceOption?((VoiceOption)voice.SelectedItem).Id:"default";
+  Action<string> loadVoices=id=>{
+   var options=tts.Options(true,id);
+   voice.ItemsSource=options;
+   voice.SelectedItem=options.FirstOrDefault(x=>x.Id==id);
+   if(voice.SelectedIndex<0)voice.SelectedIndex=0;
+  };
+  Action<ReadUser> selectUser=u=>list.SelectedItem=((ReaderRow[])list.ItemsSource).FirstOrDefault(x=>x.User==u);
   ((TextBlock)g.FindName("Scope")).Text=TextOf("Server")+"    /    频道 "+Id();
   power.IsChecked=book.reader.enabled;
   Action level=()=>((TextBlock)g.FindName("Percent")).Text=(int)volume.Value+"%";
   volume.ValueChanged+=(o,e)=>level();volume.Value=book.reader.volume;level();
   limit.Text=book.reader.limit.ToString();
-  hint.Text="每次保存一位成员。成员可发送 !voice 1 或 !voice 2 切换自己的音色。";
+  hint.Text="可在语音合成中新增音色档案，每位成员独立绑定。";
   Action<ReadUser> show=u=>{
    uid.Text=u==null?"":u.uid;uid.IsReadOnly=u!=null;
    activeUser.IsChecked=u==null||u.enabled;
-   voice.SelectedIndex=u==null?0:Math.Max(0,Array.IndexOf(voices,u.voice));
+   loadVoices(u==null?"default":u.voice);
   };
-  Action reload=()=>list.ItemsSource=book.reader.items.ToArray();
+  Action reload=()=>list.ItemsSource=book.reader.items.Select(u=>new ReaderRow{User=u,Label=(u.enabled?"":"[暂停] ")+(String.IsNullOrEmpty(u.name)?u.uid:u.name)+"    ·    "+tts.Label(u.voice,true)}).ToArray();
+  loadVoices("default");
   reload();
-  list.SelectionChanged+=(o,e)=>{peers.SelectedIndex=-1;show(list.SelectedItem as ReadUser);};
+  list.SelectionChanged+=(o,e)=>{peers.SelectedIndex=-1;show(selectedUser());};
   peers.DropDownOpened+=(o,e)=>peers.ItemsSource=online;
   peers.SelectionChanged+=(o,e)=>{
    var peer=peers.SelectedItem as Peer;if(peer==null)return;
    var u=book.reader.items.FirstOrDefault(x=>x.uid==peer.uid);
-   list.SelectedItem=u;show(u);uid.Text=peer.uid;
+   selectUser(u);show(u);uid.Text=peer.uid;
   };
   btn("New").Click+=(o,e)=>{list.SelectedIndex=peers.SelectedIndex=-1;show(null);uid.Focus();};
   Action<bool> apply=remove=>{
    int max;
    if(!Int32.TryParse(limit.Text,out max)||max<1||max>150){hint.Text="请输入 1 到 150 之间的字数。";return;}
    var id=uid.Text.Trim();
-   var selected=list.SelectedItem as ReadUser;
+   var selected=selectedUser();
    if(remove&&selected==null){hint.Text="请先选中要移除的成员。";return;}
    var next=new ReadOptions{enabled=power.IsChecked==true,limit=max,rate=rates[rate.SelectedIndex],volume=(int)volume.Value,items=book.reader.items.ToList()};
    ReadUser user=null;
@@ -89,12 +101,12 @@ partial class Fish{
     if(!Regex.IsMatch(id,@"^[a-zA-Z0-9+/=_-]{3,128}$")){hint.Text="请填写有效的 TS UID。";return;}
     if(selected==null&&next.items.Any(x=>x.uid==id)){hint.Text="已有此 UID，请从左侧选择。";return;}
     var peer=online.FirstOrDefault(x=>x.uid==id);
-    user=new ReadUser{uid=id,name=peer!=null?peer.name:selected!=null?selected.name:"",enabled=activeUser.IsChecked==true,voice=voices[voice.SelectedIndex]};
+    user=new ReadUser{uid=id,name=peer!=null?peer.name:selected!=null?selected.name:"",enabled=activeUser.IsChecked==true,voice=selectedVoice()};
     if(selected!=null)next.items[next.items.IndexOf(selected)]=user;else next.items.Add(user);
    }
    var old=book.reader;book.reader=next;
    try{if(!check)vault.Save(book);}catch{book.reader=old;hint.Text="本机保存失败，未应用修改。";return;}
-   reload();list.SelectedItem=user;
+   reload();selectUser(user);
    if(remove)show(null);
    hint.Text=next.enabled?"已保存，当前启用 "+next.items.Count(x=>x.enabled)+" 位成员。":"已保存，频道代读已关闭。";
    if(ReaderRunning()&&!check)try{ReaderSend("update",next,null);}catch{hint.Text="已保存，运行中同步失败，请重启助手。";}
@@ -106,7 +118,7 @@ partial class Fish{
    try{
     bool test=name=="Try";
     if(!test)StopAnswer();
-    ReaderSend(test?"preview":"clear",null,voices[voice.SelectedIndex]);
+    ReaderSend(test?"preview":"clear",null,selectedVoice());
     hint.Text=test?"正在请求本机试听，音量使用已保存的设置。":"已停止当前代读并清空待播消息。";
    }catch{hint.Text="助手已断开，请重新启动。";}
   };
@@ -115,10 +127,21 @@ partial class Fish{
    uid.Text="demo123=";power.IsChecked=true;voice.SelectedIndex=2;apply(false);
    if(book.reader.items.Single().voice!="tide")throw new Exception("代读设置检查失败");
    apply(true);if(book.reader.items.Count!=0)throw new Exception("代读移除检查失败");
+   var originalTts=tts;
+   try {
+    tts=new SpeechSettings{schema=1,profiles=new List<VoiceProfile>{
+     new VoiceProfile{id="voice-a",name="成员甲",provider="qwen",model="qwen-audio-3.0-tts-plus",voice="demo-a"},
+     new VoiceProfile{id="voice-b",name="成员乙",provider="qwen",model="qwen-audio-3.0-tts-plus",voice="demo-b"}}};
+    show(null);uid.Text="demo123=";loadVoices("voice-a");apply(false);
+    list.SelectedIndex=-1;show(null);uid.Text="demo456=";loadVoices("voice-b");apply(false);
+    if(book.reader.items.Count!=2||book.reader.items[0].voice!="voice-a"||book.reader.items[1].voice!="voice-b")throw new Exception("代读档案绑定自检失败");
+    list.SelectedIndex=0;
+    if(selectedVoice()!="voice-a"||!((ReaderRow)list.SelectedItem).Label.Contains("成员甲"))throw new Exception("代读档案显示自检失败");
+   }finally{tts=originalTts;}
    return;
   }
   readerChanged=id=>{
-   list.Items.Refresh();
+   var selected=selectedUser();reload();selectUser(selected);
    if(uid.Text==id)show(book.reader.items.FirstOrDefault(x=>x.uid==id));
   };
   try{win.ShowDialog();}finally{readerChanged=null;}

@@ -14,7 +14,7 @@ export function readable(raw,limit=150){
 export function createReader({settings,defaultVoice,ready,busy,synthesize,play,preview,save,log,mergeMs=800}){
  let cfg=settings||{},pending=[],timer,current,blockedUntil=0,trial
  const entry=uid=>cfg.items?.find(x=>x.uid===uid)
- const voice=x=>voices.includes(x?.voice)?x.voice:defaultVoice
+ const voice=x=>typeof x?.voice==='string'&&x.voice!=='default'&&x.voice?x.voice:defaultVoice
  const allowed=uid=>cfg.enabled===true&&entry(uid)?.enabled===true&&ready(uid)
  const max=()=>Math.min(150,Math.max(1,Number(cfg.limit)||150))
  const volume=()=>Math.min(100,Math.max(1,Number(cfg.volume)||100))/100

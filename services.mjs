@@ -101,3 +101,9 @@ export async function deepseek(kind,key,options,send=fetch){
  }
 }
 
+
+export function externalTtsStart(provider){
+ const start=performance.now(),id=taskId(),kind='tts'
+ publish('api_start',{kind,id,provider})
+ return (code,status)=>publish('api_end',{kind,id,provider,code,status,attempt:1,ms:Math.round(performance.now()-start)})
+}

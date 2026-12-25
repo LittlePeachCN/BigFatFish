@@ -6,6 +6,7 @@ import {toolsFor,guidance,decodeCall,recovery,falseReport,deniesMusic,capability
 import {createProfile} from './persona.mjs'
 import {parse} from './core.mjs'
 import {changeRequest} from './versions.mjs'
+import {speech} from './tts.mjs'
 import {sendAnswer} from './channel-audio.mjs'
 import {intent} from './original.mjs'
 const explicit=/^(?:请你?|麻烦你?)?(?:帮我|给我)?联网|(?:上网|网上|全网)(?:查|搜|看|帮|找|一下)|^(?:请你?|麻烦你?)?(?:帮我|给我)?(?:查一下|查查|查一查|查询|搜一搜)/
@@ -332,8 +333,7 @@ export function createAnswers(cfg,mode,log,send,post){
      return
     }
    }
-   const voice=cfg.voice==='tide'?'tide':'stella'
-   const pcm=await synthesize(cfg.key,voice,callName?callName+'，'+answer:answer,signal)
+   const pcm=await speech(cfg,'default',callName?callName+'，'+answer:answer,signal,log,synthesize)
    if(job)await job.enter('voice')
    if(!valid()||signal.aborted)return
    if(mode==='live'){

@@ -24,6 +24,7 @@ import {Worker} from 'node:worker_threads'
 import {Gate,eligible} from './core.mjs'
 import {Segments,WINDOW_MS,routeSegment,packetNote,isolatedTail,tailReport} from './voice.mjs'
 import {createPicker} from './original.mjs'
+import {speech,voiceName} from './tts.mjs'
 import {createReader,channelSender} from './read-aloud.mjs'
 import {sendAnswer} from './channel-audio.mjs'
 import {route,createAnswers,synthesize,localSpeech} from './answers.mjs'
@@ -61,7 +62,7 @@ const source=mode==='check'?null:createInterface({input:process.stdin})
 if(mode==='check')start({}).catch(fail)
 else source.once('line',line=>{
  const config=JSON.parse(line.replace(/^\uFEFF/,''))
- if(mode!=='preview')source.on('close',()=>stop())
+ if(mode!=='preview'&&mode!=='audition')source.on('close',()=>stop())
  if(ipc)config.saveSong=preferenceBridge(source,emit,config)
  config.saveNote=noteBridge(source,log)
  source.on('line',line=>{
@@ -91,6 +92,11 @@ else source.once('line',line=>{
     return
    }
    if(data.v===1&&data.type==='music_ui')manageMusic?.(data)
+   if(data.v===1&&data.type==='tts_settings'){
+    config.tts=data.settings
+    log('语音服务已切换 · '+voiceName(config))
+    return
+   }
    if(data.v===1&&data.type==='reader'){
     if(data.action==='update')config.reader=data.settings
     reader?.manage(data);return
@@ -107,6 +113,16 @@ else source.once('line',line=>{
  start(config).catch(fail)
 })
 async function start(cfg){
+ if(mode==='audition'){
+  try{
+   const pcm=await speech(cfg,cfg.auditionVoice||'default','你好，我是大肥鱼。这是语音合成试听。',shutdown.signal,log,(key,...args)=>{
+    if(!key)throw Error('缺少 DeepSeek 密钥')
+    return synthesize(key,...args)
+   })
+   localSpeech(pcm,log)
+  }catch{log('试听失败，请检查语音服务配置和网络。','注意')}
+  return stop()
+ }
  const gate=new Gate(JSON.parse(fs.readFileSync('aliases.json','utf8').replace(/^\uFEFF/,'')))
  const qa=cfg.qa!==false&&mode!=='probe'&&mode!=='list'
  const book=directory(cfg)
@@ -362,10 +378,10 @@ async function start(cfg){
  const readLog=scoped('代读')
  if(mode==='live'||mode==='dry'){
   reader=createReader({
-   settings:cfg.reader,defaultVoice:cfg.voice==='tide'?'tide':'stella',log:readLog,
+   settings:cfg.reader,defaultVoice:'default',log:readLog,
    ready:uid=>active&&!stopping&&!queue.isPaused()&&client.channelID===target&&pending.has(uid)&&uid!==music&&uid!==ownMusicUID,
    busy:()=>queue.size()>0,
-   synthesize:(voice,text,signal)=>synthesize(cfg.key,voice,text,signal),
+   synthesize:(voice,text,signal)=>speech(cfg,voice,text,signal,readLog,synthesize),
    play:async(pcm,signal,valid,gain)=>{
     if(mode==='live')return sendAnswer(pcm,signal,valid,(p,c)=>client.sendVoice(p,c),readLog,gain,70)
     preview(pcm,gain)
@@ -541,7 +557,7 @@ async function start(cfg){
    if(mode!=='check'&&mode!=='probe'&&!cfg.key)throw Error('请在本机输入 DeepSeek API Key')
    if(['live','dry'].includes(mode)&&cfg.chat!==false)log('频道文字 · 仅响应 @大肥鱼 加空格和问题')
    if(qa)log('频道共享记忆 · 最近 20 轮 · 30 分钟无问答后清空 · 每次仍需唤醒')
-   log('加载本地大肥鱼唤醒模型 · 1.0.3 · 15 秒指令窗口')
+   log('加载本地大肥鱼唤醒模型 · 1.0.4 · 15 秒指令窗口')
    worker=new Worker(new URL('./ds-worker.mjs',import.meta.url))
    worker.on('error',fail)
    worker.on('exit',()=>{if(!stopping)fail(Error('语音模块已退出'))})
@@ -597,7 +613,7 @@ async function start(cfg){
     }
   })
   log('唤醒灵敏度 · '+({standard:'标准',boost:'增强',high:'高灵敏'})[level])
-  if(qa)log('语音问答 · '+(cfg.voice==='tide'?'Tide':'Stella')+(mode==='live'?' · 频道播报':' · 本机播放'))
+  if(qa)log('语音问答 · '+voiceName(cfg)+(mode==='live'?' · 频道播报':' · 本机播放'))
   log('唤醒提示音 · '+(cfg.chime===false?'关闭':mode==='live'?'发送至当前频道':'仅本机播放'))
   log(mode==='probe'?'只测唤醒 · 不上传语音、不点歌':mode==='dry'?'试运行 · 仅本机预览，云端服务可能计费':'正式点歌 · 优先原唱，找不到时按红心数或热度选歌')
  }

@@ -1,15 +1,20 @@
 # 大肥鱼 · BigFatFish
 
-## 最新版本 / Latest release — v1.0.3
+## 最新版本 / Latest release — v1.0.4
 
-在 **管理 → 语音代读** 选择在线成员或填写 TeamSpeak UID，大肥鱼就能把他们的频道消息读给大家听。每人可以用 `!voice 1` 选择 Stella 女声，或用 `!voice 2` 选择 Tide 男声。代读支持独立音量、0.5–2 倍语速和本机试听，自动跳过私聊、@、常见网址和指令。
+本次更新聚焦 **独立语音合成与多成员自定义音色**。大肥鱼自己的语音仍可使用 DeepSeek Stella / Tide，指定 TeamSpeak UID 的频道代读则可分别绑定千问、火山引擎或 DeepSeek 音色。
 
-Select a member or enter a TeamSpeak UID under **管理 → 语音代读** to read their channel messages aloud. Members can switch voices with `!voice 1` (Stella) or `!voice 2` (Tide). Reading has separate volume, 0.5–2× speed and local preview. Private messages, mentions, common links and commands are skipped.
+This release introduces independent assistant and per-member text-to-speech voices. Keep the assistant on DeepSeek Stella / Tide while assigning Qwen, Volcengine or DeepSeek voices to individual TeamSpeak UIDs.
 
-默认关闭。请先征得成员同意，代读文本会提交给 DeepSeek TTS 并产生 API 用量。  
-Off by default. Get consent first. Eligible text is sent to DeepSeek TTS and incurs API usage.
+- **多音色档案 / Voice profiles** — 最多 100 个，每个独立选择模型和音色 ID，同一平台共用账户凭据。 Up to 100 named profiles with separate model and voice IDs and shared provider credentials.
+- **千问 / Qwen** — 预置 qwen-audio-3.0-tts-plus、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash，允许输入兼容模型 ID。 Preset 3.0 Plus, 3.1 Plus and 3.1 Flash; compatible model IDs can be entered manually.
+- **火山引擎 / Volcengine** — 支持 seed-icl-2.0、seed-tts-2.0、doubao-seed-tts-3.0。
+- **配置与试听 / Configuration and preview** — 管理 → 语音合成创建档案并试听，再通过管理 → 语音代读给每个 UID 绑定音色。 Create and preview profiles under speech synthesis, then assign them by UID in the channel reader.
+- **兼容与回退 / Compatibility and fallback** — 保留旧 UID 绑定和 !voice 1 / !voice 2；故障时仅当前合成回退 DeepSeek。 Credentials are stored locally with Windows encryption; existing UID bindings are retained and failed utterances fall back to DeepSeek.
 
-[查看完整更新日志及下载 / Changelog and downloads](https://github.com/LittlePeachCN/BigFatFish/releases/tag/v1.0.3) · [完整源码 / Full release source](https://github.com/LittlePeachCN/BigFatFish/releases/download/v1.0.3/BigFatFish-1.0.3-source.zip)
+请先征得成员同意并使用获授权的定制音色。自定义音色需匹配创建时的模型、地域及账户；正式运行仍需 DeepSeek Key。合成可能产生 API 费用。 / Obtain consent and use authorized voices. Custom voices must match their original model, region and account. A DeepSeek key remains required. API usage charges may apply.
+
+[发行版下载 / Releases](https://github.com/LittlePeachCN/BigFatFish/releases) · [完整更新日志 / Changelog](CHANGELOG.md)
 
 完整构建请下载专用发行源码包，内含依赖和唤醒模型。 / For a full build, download the dedicated source package with bundled dependencies and wake-word models.
 

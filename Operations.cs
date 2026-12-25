@@ -208,7 +208,7 @@ partial class Fish {
   var panel=N<StackPanel>("StatsList");panel.Children.Clear();ShowPanel("StatsEmpty",false);
   var summary=new[]{"语音任务  "+spoken,"文字任务  "+typed,"频道回答  "+answered,"音乐指令  "+orders};
   panel.Children.Add(Tile(Fields(summary,new double[]{1,1,1,1},false,true),"Tint"));
-  var sb=new StringBuilder("大肥鱼 v1.0.3 运行统计\n"+String.Join("    ",summary)+"\n");
+  var sb=new StringBuilder("大肥鱼 v1.0.4 运行统计\n"+String.Join("    ",summary)+"\n");
   var widths=new double[]{1.5,.95,.8,.8,.8,1.2,1.2,1.4};
   Action<string[],bool> show=(a,h)=>{panel.Children.Add(Tile(Fields(a,widths,h),h?"Card":"Soft"));sb.AppendLine(String.Join("\t",a));};
   show(new[]{"服务","尝试","成功","失败","取消","平均 ms","最慢 ms","Token"},true);
