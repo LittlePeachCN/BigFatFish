@@ -49,12 +49,12 @@ test('乱序、重复包、序号回绕、丢失结束帧',async()=>{
  await new Promise(r=>setTimeout(r,600))
  assert.deepEqual(out,[['a',255,0,1,2,3]])
 })
-for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken','live-both','dry-embedded','dry','live','list','probe','dry-qa','live-qa','live-chat','live-song','live-receipt','live-plain','live-pin','live-failed','live-choice','dry-chat','live-multi','dry-ipc'])test('模拟完整进程 '+scenario,async t=>{
+for(const scenario of ['live-wake','dry-wake','live-reader','dry-reader','live-embedded','live-spoken','live-both','dry-embedded','dry','live','list','probe','dry-qa','live-qa','live-chat','live-song','live-receipt','live-plain','live-pin','live-failed','live-choice','dry-chat','live-multi','dry-ipc'])test('模拟完整进程 '+scenario,async t=>{
  const [mode,qa]=scenario.split('-')
  const embedded=['embedded','spoken','both'].includes(qa)
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fish-test-'))
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- for(const name of ['main.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','music-sources.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','render.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
+ for(const name of ['main.mjs','wake-word.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','music-sources.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','render.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
  fs.cpSync('vendor',path.join(dir,'vendor'),{recursive:true})
  const put=(n,body)=>{let f=path.join(dir,n);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)}
  put('model/tokens.txt','');put('model/model.int8.onnx','')
@@ -126,7 +126,8 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
  const p=spawn(process.execPath,[...(qa?['--import','./mock.mjs']:[]),'main.mjs',mode,...(embedded||qa==='ipc'||qa==='reader'||qa==='pin'?['--ipc']:[])],{cwd:dir,env:{...process.env,LOCALAPPDATA:dir},timeout:6500})
  let out=''
  let ack=false
- p.stdout.setEncoding('utf8').on('data',s=>{out+=s;if(qa==='reader'){
+ p.stdout.setEncoding('utf8').on('data',s=>{out+=s;if(qa==='wake'){if(mode==='live'?out.includes('SENT DeepSpeak 已就绪'):out.includes('等待「小助手」'))p.stdin.end();return}
+  if(qa==='reader'){
    if(out.includes('CHIME_END')||out.includes('"state":"end"'))p.stdin.end()
    return
   }if(embedded){
@@ -149,9 +150,10 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
   return
  }if(qa==='choice'){if(out.includes('SENT !w '))p.stdin.end();return}if(qa==='plain'||qa==='receipt'||qa==='song'||qa==='failed'){if(out.includes('SENT 【DeepSpeak】'))p.stdin.end();return}if(qa==='ipc'){if(out.includes('"state":"end"'))p.stdin.end();return}if(qa==='multi'){if(out.split('CHIME_END').length===3)p.stdin.end();return}if(qa==='chat'){if(out.includes('文字预览 ·')||out.includes('SENT '))p.stdin.end();return}if(out.includes('· !x')||out.includes('SENT')||(qa&&/CHIME_END|PCM_END/.test(out))||(mode==='probe'&&out.split('本地检测').length===3))p.stdin.end()})
  p.stderr.on('data',s=>out+=s);p.stdin.on('error',()=>{})
- p.stdin.write(JSON.stringify({key:'mock',server:'mock',channel:'2',chime:!qa,internalPlayer:embedded,...(qa==='reader'?{qa:false,chat:false,reader:{enabled:true,items:[{uid:'u',enabled:true}]}}:{})})+'\n')
+ p.stdin.write(JSON.stringify({key:'mock',server:'mock',channel:'2',chime:!qa,internalPlayer:embedded,...(qa==='wake'?{wakeWord:'小助手',wakeNotice:true}:{}),...(qa==='reader'?{qa:false,chat:false,reader:{enabled:true,items:[{uid:'u',enabled:true}]}}:{})})+'\n')
  const exit=await new Promise(r=>p.on('close',r))
  assert.equal(exit,0,out)
+ if(qa==='wake'){assert.match(out,/唤醒词「小助手」/);assert.equal((out.match(/SENT DeepSpeak 已就绪/g)||[]).length,mode==='live'?1:0);return}
  if(qa==='reader'){
   assert.match(out,/"type":"reader_voice".*"text":"tide"/,out)
   assert.doesNotMatch(out,/第一句|第二句|SENT |"kind":"chat"/)

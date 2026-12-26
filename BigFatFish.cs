@@ -66,12 +66,14 @@ partial class Fish:Window{
  public Fish(bool test,bool auto){
   check=test;
   using(var x=Asset("Main.xaml"))root=(Grid)XamlReader.Load(x);
-  Title="DeepSpeak  ·  TeamSpeak 点歌与问答 v1.1.0 Beta.1";
+  Title="DeepSpeak  ·  TeamSpeak 点歌与问答 v1.1.0 Beta.1 R1";
   InitShell();var avatar=Art();Icon=avatar;N<Image>("Avatar").Source=avatar;
   PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape&&N<Grid>("Shade").IsVisible){ShowSettings(false);e.Handled=true;}};
   N<ListBox>("Events").ItemsSource=rows;
   Click("Exit",Close);Click("Min",()=>WindowState=WindowState.Minimized);
   Click("Listen",PlayCue);
+  Click("ResetWakeWord",()=>TBox("WakeWordInput").Text="大肥鱼");
+  TBox("WakeWordInput").TextChanged+=(s,e)=>{if(proc==null)UpdateWakeHint();};
   Click("TtsSettings",OpenTts);Click("ReadAloud",OpenReader);Click("Members",()=>Members(false));Click("Profiles",()=>Profiles(false));
   Closed+=(s,e)=>{StopAnswer();cue.Dispose();};
   Click("Settings",()=>ShowSettings(true));Click("Back",()=>ShowSettings(false));
@@ -99,14 +101,26 @@ partial class Fish:Window{
   TBox("Channel").TextChanged+=(s,e)=>{UpdateHint();Set("Consent",false);P("Cp").Clear();};
   TBox("Server").TextChanged+=(s,e)=>{channels.Clear();TBox("Channel").Clear();Set("Consent",false);P("Pass").Clear();P("Cp").Clear();TBox("Uid").Clear();};
   N<CheckBox>("TalkHistory").Unchecked+=(s,e)=>{N<StackPanel>("Talks").Children.Clear();ShowPanel("TalkEmpty",true);};
-  UpdateHint();
+  UpdateHint();UpdateWakeHint();
   clock.Tick+=(s,e)=>Tick();
   Log("语音助手已就绪，等待连接 TeamSpeak。","系统");
   if(!File.Exists("fish.txt")||!Directory.Exists("node_modules")||!File.Exists(@"sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01\tokens.txt"))Log("请在设置中安装唤醒组件。","提示");
-  else Log("本地唤醒组件已就位，当前灵敏度为"+(On("High")?"高灵敏":On("Standard")?"标准":"增强")+"。","唤醒");
+  else Log("本地唤醒组件已就位，唤醒词「"+CurrentWakeWord()+"」，当前灵敏度为"+(On("High")?"高灵敏":On("Standard")?"标准":"增强")+"。","唤醒");
   if(P("Key").Password.Length==0)Log("首次点歌请在设置中填写 DeepSeek API Key。","提示");
   if(!test&&auto&&On("Auto")&&On("Consent")){bool started=false;ContentRendered+=(s,e)=>{if(started)return;started=true;if(proc==null){try{Run("live");if(proc!=null)WindowState=WindowState.Minimized;}catch(Exception ex){Log(ex.Message,"错误");}}};}
  }
+ string runWakeWord="大肥鱼",exampleWakeWord="大肥鱼";
+ string WakeWord(){
+  string word=TextOf("WakeWordInput").Trim();
+  if(!System.Text.RegularExpressions.Regex.IsMatch(word,@"^[㐀-鿿]{2,5}$"))throw new Exception("唤醒词须为 2–5 个普通话汉字，推荐 3–4 字。");
+  if(word=="大肥鱼")return word;
+  string[] table=File.ReadAllText("han.txt",Encoding.UTF8).Trim().Split(' ');
+  var tokens=new HashSet<string>(File.ReadAllLines(@"sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01\tokens.txt",Encoding.UTF8).Select(x=>x.Split(' ')[0]));
+  foreach(char c in word){int index=c-0x3400;string py=index<table.Length?table[index].Normalize():"";var m=System.Text.RegularExpressions.Regex.Match(py,@"^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])(.+)$");if(!(m.Success&&tokens.Contains(m.Groups[1].Value)&&tokens.Contains(m.Groups[2].Value))&&!(tokens.Contains(py)&&System.Text.RegularExpressions.Regex.IsMatch(py,@"^[a-zà-ǜ]+$")))throw new Exception("唤醒词中的「"+c+"」不受普通话模型支持，请换一个字。");}
+  return word;
+ }
+ string CurrentWakeWord(){return proc!=null?runWakeWord:TextOf("WakeWordInput").Trim();}
+ void UpdateWakeHint(){var w=CurrentWakeWord();if(System.Text.RegularExpressions.Regex.IsMatch(w,@"^[㐀-鿿]{2,5}$")){if(TextOf("Phrase")==exampleWakeWord+"，放一首赛博朋克2077的歌")TBox("Phrase").Text=w+"，放一首赛博朋克2077的歌";exampleWakeWord=w;}TextAt("WakeHint","语音唤醒词："+(w.Length==0?"（请设置）":w)+" · 唤醒后 15 秒内说指令");}
  void UpdateHint(){N<TextBlock>("Watermark").Visibility=TextOf("Channel")==""?Visibility.Visible:Visibility.Hidden;}
  void ShowChannels(){
   if(channels.Count==0){Log("请先读取频道，或直接填写数字 ID。","提示");return;}
@@ -132,6 +146,7 @@ partial class Fish:Window{
    Set(d.ContainsKey("reply")&&d["reply"]=="both"?"Both":d.ContainsKey("reply")&&d["reply"]=="text"?"TextOnly":"VoiceOnly",true);Set("Mention",d.ContainsKey("mention")&&d["mention"]=="1");Set("Auto",d["auto"]=="1");Set("Consent",d["consent"]=="1");
    foreach(var k in new[]{"MusicNotice","MusicArt","TalkHistory","Browse","Dynamic","Chat","TextMusic","TextWeb","ReadText","Serial"})if(d.ContainsKey(k))Set(k,d[k]=="1");
    foreach(var k in new[]{"Limit","PerUser","WaitSecs","TaskSecs"})if(d.ContainsKey(k))TBox(k).Text=d[k];
+   TBox("WakeWordInput").Text=d.ContainsKey("wakeWord")?d["wakeWord"]:"大肥鱼";Set("WakeNotice",!d.ContainsKey("wakeNotice")||d["wakeNotice"]=="1");
    Set("Chime",!d.ContainsKey("chime")||d["chime"]=="1");
    Set("QA",!d.ContainsKey("qa")||d["qa"]=="1");
    Set("Tide",d.ContainsKey("voice")&&d["voice"]=="tide");
@@ -141,7 +156,7 @@ partial class Fish:Window{
  void Save(){
   if(On("Auto")&&(!On("Consent")||!HasChannel()||P("Key").Password.Length==0))throw new Exception("登录时启动需要频道 ID、API Key 和频道成员同意。");
   Directory.CreateDirectory(Path.GetDirectoryName(profile));
-  var data=new {MusicNotice=On("MusicNotice")?"1":"0",MusicArt=On("MusicArt")?"1":"0",TalkHistory=On("TalkHistory")?"1":"0",Browse=On("Browse")?"1":"0",Dynamic=On("Dynamic")?"1":"0",Chat=On("Chat")?"1":"0",TextMusic=On("TextMusic")?"1":"0",TextWeb=On("TextWeb")?"1":"0",ReadText=On("ReadText")?"1":"0",Serial=On("Serial")?"1":"0",Limit=RangeValue("Limit",1,50).ToString(),PerUser=RangeValue("PerUser",1,10).ToString(),WaitSecs=RangeValue("WaitSecs",10,600).ToString(),TaskSecs=RangeValue("TaskSecs",10,180).ToString(),level=Level(),key=P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=TextOf("Channel"),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA")?"1":"0",voice=On("Tide")?"tide":"stella",chime=On("Chime")?"1":"0",reply=ReplyMode(),mention=On("Mention")?"1":"0",auto=On("Auto")?"1":"0",consent=On("Consent")?"1":"0"};
+  var data=new {wakeWord=WakeWord(),wakeNotice=On("WakeNotice")?"1":"0",MusicNotice=On("MusicNotice")?"1":"0",MusicArt=On("MusicArt")?"1":"0",TalkHistory=On("TalkHistory")?"1":"0",Browse=On("Browse")?"1":"0",Dynamic=On("Dynamic")?"1":"0",Chat=On("Chat")?"1":"0",TextMusic=On("TextMusic")?"1":"0",TextWeb=On("TextWeb")?"1":"0",ReadText=On("ReadText")?"1":"0",Serial=On("Serial")?"1":"0",Limit=RangeValue("Limit",1,50).ToString(),PerUser=RangeValue("PerUser",1,10).ToString(),WaitSecs=RangeValue("WaitSecs",10,600).ToString(),TaskSecs=RangeValue("TaskSecs",10,180).ToString(),level=Level(),key=P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=TextOf("Channel"),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA")?"1":"0",voice=On("Tide")?"tide":"stella",chime=On("Chime")?"1":"0",reply=ReplyMode(),mention=On("Mention")?"1":"0",auto=On("Auto")?"1":"0",consent=On("Consent")?"1":"0"};
   File.WriteAllBytes(profile,ProtectedData.Protect(Encoding.UTF8.GetBytes(json.Serialize(data)),null,DataProtectionScope.CurrentUser));
   using(var k=Registry.CurrentUser.CreateSubKey(RunKey)){
    if(On("Auto"))k.SetValue("BigFatFish","\""+typeof(Fish).Assembly.Location+"\" --auto");else k.DeleteValue("BigFatFish",false);
@@ -199,7 +214,7 @@ partial class Fish:Window{
   B("Profiles").IsEnabled=!locked;
   ShowPanel("QuickStop",locked&&currentPage!="Home");
   B("QuickStop").IsEnabled=locked;
-  foreach(string n in new[]{"Server","Channel","Pick","List","Standard","Boost","High","Probe","Consent","Settings","Login","Phrase","Preview","Lookup","Dry","Save"})N<Control>(n).IsEnabled=!locked;
+  foreach(string n in new[]{"Server","Channel","Pick","List","Standard","Boost","High","Probe","Consent","Settings","Login","Phrase","Preview","Lookup","Dry","Save","WakeWordInput","ResetWakeWord","WakeNotice"})N<Control>(n).IsEnabled=!locked;
   TextAt("StartLabel",locked?"停止运行":"启动助手");
   N<System.Windows.Shapes.Path>("PlaySymbol").Data=Geometry.Parse(locked?"M0 1H12V13H0Z":"M0 0L12 7 0 14Z");
   B("Start").IsEnabled=true;
@@ -227,11 +242,12 @@ partial class Fish:Window{
   }
   if(cmd=="list")channels.Clear();
   if(join)Navigate("Home");
+  runWakeWord=cmd=="list"?"大肥鱼":WakeWord();
   mode=cmd;requestedStop=false;
   currentVault=GetVault();
   currentBook=cmd=="live"||cmd=="dry"||cmd=="lookup"?currentVault.Read():Notebook.Default();
   useInternal=(mode=="live"||mode=="dry")&&InternalPreferred();
-  string config=mode=="preview"?json.Serialize(new {phrase=TextOf("Phrase"),qa=On("QA")}):json.Serialize(new {internalPlayer=useInternal,musicSource=PreferredMusicSource(),musicCatalog=MusicCatalog(),musicRate=fishRate,musicVolume=fishVolume,musicNotice=On("MusicNotice"),musicArt=On("MusicArt"),talkHistory=On("TalkHistory"),browse=On("Browse"),dynamic=On("Dynamic"),chat=On("Chat"),textMusic=On("TextMusic"),textWeb=On("TextWeb"),readText=On("ReadText"),serial=On("Serial"),limit=RangeValue("Limit",1,50),perUser=RangeValue("PerUser",1,10),waitSecs=RangeValue("WaitSecs",10,600),taskSecs=RangeValue("TaskSecs",10,180),persona=currentBook.cards[currentBook.current],longMemory=currentBook.enabled,notes=currentBook.enabled?currentBook.notes:null,level=Level(),phrase=mode=="lookup"?TextOf("Phrase"):"",key=(mode=="list"||mode=="probe")?"":P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=mode=="list"?"0":Id(),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA"),voice=On("Tide")?"tide":"stella",chime=On("Chime"),reply=ReplyMode(),mention=On("Mention"),songPrefs=currentBook.songPrefs,tts=(mode=="live"||mode=="dry"||mode=="lookup")?tts:null,reader=currentBook.reader,members=currentBook.members});
+  string config=mode=="preview"?json.Serialize(new {wakeWord=runWakeWord,phrase=TextOf("Phrase"),qa=On("QA")}):json.Serialize(new {wakeWord=runWakeWord,wakeNotice=On("WakeNotice"),internalPlayer=useInternal,musicSource=PreferredMusicSource(),musicCatalog=MusicCatalog(),musicRate=fishRate,musicVolume=fishVolume,musicNotice=On("MusicNotice"),musicArt=On("MusicArt"),talkHistory=On("TalkHistory"),browse=On("Browse"),dynamic=On("Dynamic"),chat=On("Chat"),textMusic=On("TextMusic"),textWeb=On("TextWeb"),readText=On("ReadText"),serial=On("Serial"),limit=RangeValue("Limit",1,50),perUser=RangeValue("PerUser",1,10),waitSecs=RangeValue("WaitSecs",10,600),taskSecs=RangeValue("TaskSecs",10,180),persona=currentBook.cards[currentBook.current],longMemory=currentBook.enabled,notes=currentBook.enabled?currentBook.notes:null,level=Level(),phrase=mode=="lookup"?TextOf("Phrase"):"",key=(mode=="list"||mode=="probe")?"":P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=mode=="list"?"0":Id(),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA"),voice=On("Tide")?"tide":"stella",chime=On("Chime"),reply=ReplyMode(),mention=On("Mention"),songPrefs=currentBook.songPrefs,tts=(mode=="live"||mode=="dry"||mode=="lookup")?tts:null,reader=currentBook.reader,members=currentBook.members});
   var p=new Process{StartInfo=new ProcessStartInfo(NodeExe(),"main.mjs "+cmd+" --ipc"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8}};
   var inbox=new Inbox(this,p);
   DataReceivedEventHandler receive=(s,e)=>inbox.Push(e.Data);
@@ -280,8 +296,9 @@ partial class Fish:Window{
         t.Stop();bool ok=f.history.Any(x=>x.Contains("赛博朋克2077"));
         f.ApplyPrefs(new Dictionary<string,string>{{"server",f.TextOf("Server")},{"channel","2"},{"music","demo"},{"consent","1"},{"auto","0"},{"level","high"},{"dsh03","1"}});
         ok=ok&&f.On("Chime")&&f.On("Consent")&&f.TextOf("Uid")=="demo"&&f.Level()=="high"&&f.Id()=="2";
+        ok=ok&&f.WakeWord()=="大肥鱼"&&f.On("WakeNotice");f.TBox("WakeWordInput").Text="小助手";ok=ok&&f.WakeWord()=="小助手"&&f.N<TextBlock>("WakeHint").Text.Contains("小助手");f.runWakeWord=f.WakeWord();
         f.Set("Boost",true);
-        f.mode="dry";f.LockUI(true);f.DispatchEvent(new RuntimeEvent{type="state",state="ready",message="已连接"});f.Receive("已唤醒");ok=ok&&!f.clock.IsEnabled;f.DispatchEvent(new RuntimeEvent{type="state",state="wake",slot=1,message="收到语音"});
+        f.mode="dry";f.LockUI(true);f.DispatchEvent(new RuntimeEvent{type="state",state="ready",message="已连接"});f.Receive("已唤醒");ok=ok&&!f.clock.IsEnabled&&f.N<TextBlock>("Headline").Text.Contains("小助手");f.DispatchEvent(new RuntimeEvent{type="state",state="wake",slot=1,message="收到语音"});
         ok=ok&&f.clock.IsEnabled&&f.N<TextBlock>("Headline").Text.Contains("15 秒");
         f.Snapshot("Running.png");f.DispatchEvent(new RuntimeEvent{type="state",state="wake",slot=2});f.DispatchEvent(new RuntimeEvent{type="state",state="heard",slot=1});ok=ok&&f.clock.IsEnabled;f.DispatchEvent(new RuntimeEvent{type="state",state="heard",slot=2});
         ok=ok&&!f.clock.IsEnabled&&f.N<TextBlock>("Headline").Text.Contains("等待");

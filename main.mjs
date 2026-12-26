@@ -31,6 +31,7 @@ import {sendAnswer} from './channel-audio.mjs'
 import {route,createAnswers,synthesize,localSpeech} from './answers.mjs'
 import {directory} from './members.mjs'
 import {createChime} from './chime.mjs'
+import {normalizeWakeWord,stripWakePrefix} from './wake-word.mjs'
 const mode=process.argv[2],ipc=process.argv.includes('--ipc')
 const {log,scoped,emit,packet}=events(ipc)
 observe(emit)
@@ -124,6 +125,9 @@ async function start(cfg){
   }catch{log('试听失败，请检查语音服务配置和网络。','注意')}
   return stop()
  }
+ const wakeWord=normalizeWakeWord(cfg.wakeWord)
+ cfg.wakeWord=wakeWord
+ if(['preview','lookup'].includes(mode))cfg.phrase=stripWakePrefix(cfg.phrase,wakeWord)
  const gate=new Gate(JSON.parse(fs.readFileSync('aliases.json','utf8').replace(/^\uFEFF/,'')))
  const qa=cfg.qa!==false&&mode!=='probe'&&mode!=='list'
  const book=directory(cfg)
@@ -145,7 +149,7 @@ async function start(cfg){
  }
  if(mode==='lookup'){
   if(!cfg.key)throw Error('请填写 DeepSeek API Key')
-  const text=cfg.phrase?.replace(/^大肥鱼[，,。\s]*/,'')
+  const text=cfg.phrase
   const special=linkOf(text)?null:await book.resolve('',text)
   if(special?.localAnswer){log('仅预览 · '+special.localAnswer);return stop()}
   const req=special||await answers.decide(text,gate.aliases,qa,true,null)
@@ -377,7 +381,7 @@ async function start(cfg){
   else log('文字预览 · '+line)
  }
  const queue=scheduler({run:processSpeech,transcribe:(wav,signal)=>transcribe(cfg.key,wav,fetch,signal),valid:current,notice,log,
-  fast:text=>control(route(text,gate.aliases,qa)),parallel:cfg.serial?1:2,limit:cfg.limit||15,perUser:cfg.perUser||3,asr:cfg.serial?1:2,ttl:(cfg.waitSecs||180)*1000,timeout:(cfg.taskSecs||60)*1000})
+  fast:text=>control(route(stripWakePrefix(text,wakeWord),gate.aliases,qa)),parallel:cfg.serial?1:2,limit:cfg.limit||15,perUser:cfg.perUser||3,asr:cfg.serial?1:2,ttl:(cfg.waitSecs||180)*1000,timeout:(cfg.taskSecs||60)*1000})
  const readLog=scoped('代读')
  if(mode==='live'||mode==='dry'){
   reader=createReader({
@@ -411,6 +415,8 @@ async function start(cfg){
  }
  async function processSpeech(job,text){
   if(!text||!current(job))return
+  if(job.source==='voice')text=stripWakePrefix(text,wakeWord)
+  if(!text)return
   if(!linkOf(text)&&job.source==='voice'&&mode==='dry'&&!/密码|密钥|验证码|记住|记一下|电话|身份证|\d{8}/.test(text))log('试运行转写 · '+text.replace(/[\p{C}]/gu,' ').slice(0,160))
   const fresh=()=>queue.alive(job)
   const allowed=job.source!=='text'||cfg.textMusic!==false
@@ -580,8 +586,8 @@ async function start(cfg){
    if(mode!=='check'&&mode!=='probe'&&!cfg.key)throw Error('请在本机输入 DeepSeek API Key')
    if(['live','dry'].includes(mode)&&cfg.chat!==false)log('频道文字 · 响应 @DeepSpeak 或 @大肥鱼 加空格和问题')
    if(qa)log('频道共享记忆 · 最近 20 轮 · 30 分钟无问答后清空 · 每次仍需唤醒')
-   log('加载本地大肥鱼唤醒模型 · 1.1.0 · 15 秒指令窗口')
-   worker=new Worker(new URL('./ds-worker.mjs',import.meta.url))
+   log('加载本地唤醒模型 · 1.1.0 · 唤醒词「'+wakeWord+'」 · 15 秒指令窗口')
+   worker=new Worker(new URL('./ds-worker.mjs',import.meta.url),{workerData:{wakeWord}})
    worker.on('error',fail)
    worker.on('exit',()=>{if(!stopping)fail(Error('语音模块已退出'))})
    await new Promise(resolve=>worker.once('message',resolve))
@@ -599,7 +605,7 @@ async function start(cfg){
     if(job&&current(job)&&m.tooShort&&job.command)armed.set(job.uid,job.armed)
     if(job&&current(job)&&m.awake){
      if(mode!=='probe')armed.set(job.uid,{until:Date.now()+WINDOW_MS,segment:job.segment})
-     state(mode==='probe'?'probe':'wake',(mode==='probe'?'本地检测 · 命中“大肥鱼”':(job.command?'已再次唤醒':'已唤醒')+' · 15 秒内开始说指令')+(m.retry?'（本地复检）':''),job.generation)
+     state(mode==='probe'?'probe':'wake',(mode==='probe'?'本地检测 · 命中「'+wakeWord+'」':(job.command?'已再次唤醒':'已唤醒')+' · 15 秒内开始说指令')+(m.retry?'（本地复检）':''),job.generation)
      if(cfg.chime!==false&&!queue.voicing())reader?.hold(700)
      if(!queue.voicing())playChime(job.segment,()=>current(job)&&!queue.voicing(),(packet,codec)=>client.sendVoice(packet,codec))
     }else if(mode==='probe'&&job&&!job.partial&&current(job)){
@@ -718,9 +724,10 @@ async function start(cfg){
    api.muteClients(client,[musicId]).then(()=>log('已关闭大肥鱼自身的音乐接收 · 不影响频道听歌'),()=>log('未能单独静音，继续按 UID 排除音乐'))
   }
   if(!found)mutedId=null
-  const next=internal?(musicOnline?'独立音乐客户端已就绪 · 等待“大肥鱼”':'独立音乐客户端连接中 · 问答仍可用'):found?'已排除超级歌姬 · 等待“大肥鱼”':qa?'仅问答 · 超级歌姬未在线或 UID 不匹配':'未匹配到音乐机器人，请核对昵称或 UID。已暂停语音处理。'
+  const next=internal?(musicOnline?'独立音乐客户端已就绪 · 等待「'+wakeWord+'」':'独立音乐客户端连接中 · 问答仍可用'):found?'已排除超级歌姬 · 等待「'+wakeWord+'」':qa?'仅问答 · 超级歌姬未在线或 UID 不匹配':'未匹配到音乐机器人，请核对昵称或 UID。已暂停语音处理。'
   if(status!==next)state(internal?'internal':found?'ready':qa?'qa':'paused',status=next)
  }
+ let wakeAnnounced=false
  async function enter(signal){
   reset();status='';music=cfg.music?.trim()||''
   if(client.channelID!==target)await ts.moveClient(client,client.clientID,target,{password:cfg.cp||undefined})
@@ -728,6 +735,11 @@ async function start(cfg){
   if(signal.aborted)return
   if(client.channelID!==target)throw Error('进入频道失败')
   state('joined','已加入频道 #'+target);active=true;refresh()
+  if(mode==='live'&&cfg.wakeNotice===true&&!wakeAnnounced){
+   wakeAnnounced=true
+   const hint='DeepSpeak 已就绪。语音唤醒词：「'+wakeWord+'」。先说唤醒词，'+(cfg.chime===false?'唤醒后':'听到提示音后')+' 15 秒内开始说指令。'+(cfg.chat===false?'':' 也可发送 @DeepSpeak 加空格和问题。')
+   Promise.resolve().then(()=>{if(!signal.aborted&&active&&!stopping&&client.channelID===target)return ts.sendChannelMessage(client,hint)}).catch(()=>log('未能发送频道唤醒提示，请检查文字权限','注意'))
+  }
   if(mode==='live'&&(internal||musicWanted))void retryMusic()
   if(internal)emit('playback',{state:'等待内置点歌',title:'暂无播放',artist:'内置播放器',...local.snapshot()})
  }

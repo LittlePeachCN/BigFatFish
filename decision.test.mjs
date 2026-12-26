@@ -140,3 +140,14 @@ test('日志回归：播放歌单或手动歌曲后 last 缺省 goal 时问答�
  assert.equal(replayed.command,'!wn https://music.163.com/song?id=186016')
  assert.equal(replayed.selection.goal.title,'晴天')
 })
+test('问答系统提示使用当前自定义唤醒词',async t=>{
+ const calls=[]
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  calls.push(JSON.parse(opts.body))
+  if(url.endsWith('/tts'))return new Response(Buffer.alloc(400))
+  return Response.json({choices:[{message:{content:'我是小助手。'}}]})
+ })
+ const bot=createAnswers({key:'mock',wakeWord:'小助手'},'dry',()=>{})
+ await bot.decide('如何唤醒你',{},true,true,null)
+ assert.ok(calls.some(c=>c.messages?.some(m=>m.role==='system'&&m.content.includes('唤醒词为小助手'))))
+})

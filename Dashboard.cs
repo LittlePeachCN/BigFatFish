@@ -37,7 +37,7 @@ partial class Fish {
   TextAt("LogTitle",id=="Logs"?"事件明细":id=="Home"?"最近活动":"运行日志");
   if(id=="Dialog"){
    TextAt("TalkEmptyTitle",On("TalkHistory")?"暂无对话":"对话显示已关闭");
-   TextAt("TalkEmptyHint",On("TalkHistory")?"通过语音唤醒，或在频道发送 @DeepSpeak 加上问题":"可在系统设置的连接与常规中启用");
+   TextAt("TalkEmptyHint",On("TalkHistory")?"说「"+CurrentWakeWord()+"」唤醒，或在频道发送 @DeepSpeak 加上问题":"可在系统设置的连接与常规中启用");
    N<ScrollViewer>("TalkScroll").ScrollToEnd();
   }
   if(rows.Count>0&&N<Grid>("Work").Visibility==Visibility.Visible)N<ListBox>("Events").ScrollIntoView(rows[rows.Count-1]);

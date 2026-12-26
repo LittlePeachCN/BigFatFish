@@ -1,5 +1,13 @@
 # DeepSpeak（原大肥鱼 / BigFatFish）变更日志
 
+## v1.1.0 Beta.1 R1 — 紧急唤醒修复 / Wake-word hotfix
+
+- 默认唤醒词「大肥鱼」，新增 2–5 个普通话汉字的自定义唤醒词及恢复默认；保存后停止并重启生效。
+- 总览显示当前唤醒词与 15 秒指令窗口；连接后频道一次性提示可关闭，仅测唤醒不发送频道消息。
+- 保留原提示音、离线唤醒模型和兼容数据目录；无需新增 API 请求。
+- Windows x64 回归 390/390 通过，WPF 自检及隔离覆盖升级通过；真实麦克风和 TeamSpeak 联调尚待实测。
+- Pre-release only. Stable v1.0.4 remains available.
+
 ## v1.1.0 Beta.1 — DeepSpeak 与多音源基础
 
 - 正式改名 DeepSpeak，保留旧数据目录、内部 EXE、AppId 及语音唤醒词。
@@ -63,3 +71,4 @@
   - `applyVolume()` 增加稳态 100% 零拷贝快路径（实测 10,000 帧耗时下降 85.1%）与稳态非 100% `Int16Array` 快路径（下降 53.5%），保留平滑淡入淡出。
   - 发包队列改为 O(1) 头指针队列；`FishClock.cs` 改为优雅退出释放系统时钟句柄与 `timeEndPeriod(1)`。
 - **并发曲库检索合并与私有运行时支持（`catalog.mjs`、`BigFatFish.cs`、`setup-ds.cmd`、`setup-web.cmd`）**：同关键词并发检索自动合并（8 并发重复请求减少 87.5% 上游调用）；优先加载 `<AppDir>\runtime\node\node.exe` 私有运行时，不修改系统 `PATH`。
+

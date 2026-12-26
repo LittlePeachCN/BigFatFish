@@ -115,9 +115,9 @@ partial class Fish {
    case "wake":listening[e.slot]=DateTime.UtcNow.AddSeconds(15);Tick();break;
    case "release":case "heard":listening.Remove(e.slot);Tick();break;
    case "joined":ResetRuntime();fishJoined=true;Status(ModeText()+"  /  #"+Id(),"已加入语音频道","正在确认超级歌姬是否在线…",true);break;
-   case "qa":Status(ModeText()+" / 语音问答","等待「大肥鱼」","超级歌姬离线，可在本地播放页手动点歌",true);break;
-   case "internal":Status(ModeText()+" / 内置点歌","等待「大肥鱼」",mode=="dry"?"试运行只预览":"语音与频道 @ 点歌使用内置播放器",true);break;
-   case "ready":Status(ModeText()+"  /  #"+Id(),"等待「大肥鱼」",mode=="probe"?"仅在本机检测，不上传语音":mode=="dry"?"点歌仅预览，回答仅在本机播放":"唤醒后，15 秒内开始点歌或提问",true);break;
+   case "qa":Status(ModeText()+" / 语音问答","等待「"+runWakeWord+"」","超级歌姬离线，可在本地播放页手动点歌",true);break;
+   case "internal":Status(ModeText()+" / 内置点歌","等待「"+runWakeWord+"」",mode=="dry"?"试运行只预览":"语音与频道 @ 点歌使用内置播放器",true);break;
+   case "ready":Status(ModeText()+"  /  #"+Id(),"等待「"+runWakeWord+"」",mode=="probe"?"仅在本机检测，不上传语音":mode=="dry"?"点歌仅预览，回答仅在本机播放":"唤醒后，15 秒内开始点歌或提问",true);break;
    case "paused":Status("等待歌姬","语音检测已暂停","请核对超级歌姬的昵称或 UID");break;
    case "left":ResetRuntime();StopAnswer();Status("频道已变更","语音检测已暂停","请停止后重新连接");break;
    case "disconnected":ResetRuntime();StopAnswer();Status("连接中断","正在重新连接","等待 TeamSpeak 服务器响应…");break;

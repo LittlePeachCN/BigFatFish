@@ -55,7 +55,7 @@
 <StackPanel Grid.Row="2" Margin="6,0,6,12"><Button Name="QuickStop" Height="32" Visibility="Collapsed" Margin="0,0,0,12" Content="停止运行"/>
 <Border Height="1" Background="{DynamicResource Edge}" Margin="0,0,0,16"/>
 <StackPanel Orientation="Horizontal" Margin="5,0"><Ellipse Name="LinkDot" Width="7" Height="7" Fill="#8B9BB1" Margin="0,0,8,0"/><TextBlock Name="LinkStatus" FontSize="13" Foreground="{DynamicResource Sub}" Text="未连接"/></StackPanel>
-<TextBlock Margin="5,8,0,0" Foreground="{DynamicResource Muted}" Text="v1.1.0 Beta.1" FontSize="12"/>
+<TextBlock Margin="5,8,0,0" Foreground="{DynamicResource Muted}" Text="v1.1.0 Beta.1 R1" FontSize="12"/>
 </StackPanel></Grid></Border>
 <Grid Grid.Column="1" Margin="27,0,27,24"><Grid.RowDefinitions><RowDefinition Height="82"/><RowDefinition/></Grid.RowDefinitions>
 <Grid Name="Header" Background="Transparent">
@@ -80,6 +80,7 @@
    <StackPanel Orientation="Horizontal"><Border Background="#28FFFFFF" HorizontalAlignment="Left" CornerRadius="13" Padding="10,4"><StackPanel Orientation="Horizontal"><Ellipse Name="Dot" Width="7" Height="7" Fill="#C4D7FF" Margin="0,0,7,0"/><TextBlock FontSize="12" Name="Badge" Text="未连接"/></StackPanel></Border><StackPanel Orientation="Horizontal" Name="MainMeter" Margin="12,0,0,0" Height="24" ToolTip="最近一段语音的音量分布"/></StackPanel>
    <TextBlock Name="Headline" Text="准备就绪" FontWeight="Bold" FontSize="26" Margin="0,9,0,7"/>
    <TextBlock Name="Hint" Text="配置频道后启动，或先进行试运行" FontSize="13" Foreground="#E7F3FF"/>
+   <TextBlock Name="WakeHint" Margin="0,7,0,0" Text="语音唤醒词：大肥鱼 · 唤醒后 15 秒内说指令" FontSize="12" Foreground="#E7F3FF" TextWrapping="Wrap"/>
   </StackPanel>
   <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,32,0">
    <Button Name="Start" Width="177" Style="{StaticResource White}" Height="46" FontSize="16" FontWeight="Bold"><StackPanel Orientation="Horizontal"><Path Name="PlaySymbol" Fill="#255ED9" Margin="0,0,10,0" Data="M0 0L12 7 0 14Z" VerticalAlignment="Center"/><TextBlock Name="StartLabel" Text="启动助手" VerticalAlignment="Center"/></StackPanel></Button>
@@ -104,6 +105,7 @@
 </StackPanel></Border>
 <Border Grid.Column="2" Style="{StaticResource Panel}"><StackPanel>
 <TextBlock Text="语音检测" FontWeight="Bold" FontSize="17"/>
+  <TextBlock Text="自定义唤醒词" FontSize="13" Foreground="{DynamicResource Sub}" Margin="0,12,0,6"/><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions><TextBox Name="WakeWordInput" Text="大肥鱼" MaxLength="5" ToolTip="2–5 个普通话汉字，推荐 3–4 字"/><Button Name="ResetWakeWord" Grid.Column="1" Margin="8,0,0,0" Content="恢复默认" FontSize="12"/></Grid><TextBlock Text="2–5 个普通话汉字；保存并重新启动助手生效。" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/><CheckBox Name="WakeNotice" IsChecked="True" Content="连接后在频道提示唤醒词" Margin="0,8,0,0"/>
   <TextBlock Text="唤醒灵敏度" FontSize="13" Foreground="{DynamicResource Sub}" Margin="0,15,0,7"/>
   <Border CornerRadius="9" Background="{DynamicResource Soft}" Padding="3"><UniformGrid Rows="1"><RadioButton Name="Standard" Content="标准"/><RadioButton Name="Boost" Content="增强" IsChecked="True"/><RadioButton Name="High" Content="高灵敏"/></UniformGrid></Border>
   <Button Name="Probe"   Margin="0,12,0,0" Height="37" ToolTip="仅在本机检测唤醒词，不上传语音，不点歌"><StackPanel Orientation="Horizontal"><Viewbox Width="17" Height="17" Margin="0,0,8,0" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Data="M9 5A3 3 0 0 1 15 5V12A3 3 0 0 1 9 12 Z M5 11V12A7 7 0 0 0 19 12V11 M12 19V22 M9 22H15" Stroke="{DynamicResource Blue}" StrokeThickness="1.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas></Viewbox><TextBlock Text="只测唤醒" VerticalAlignment="Center"/></StackPanel></Button>

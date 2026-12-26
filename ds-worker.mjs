@@ -1,8 +1,13 @@
-import {parentPort} from 'node:worker_threads'
+import {parentPort,workerData} from 'node:worker_threads'
 import {createRequire} from 'node:module'
 import {OpusDecoder} from 'opus-decoder'
 import {wave} from './cloud.mjs'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import {DEFAULT_WAKE_WORD,normalizeWakeWord,compileWakeWord} from './wake-word.mjs'
+const wakeWord=normalizeWakeWord(workerData?.wakeWord)
+const keywordLine=compileWakeWord(wakeWord)
 const dir='./sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/'
 if(!fs.existsSync(dir+'tokens.txt'))throw Error('请先安装小型唤醒词组件')
 const {KeywordSpotter}=createRequire(import.meta.url)('sherpa-onnx-node')
@@ -15,9 +20,13 @@ const models=new Map()
 function detector(level){
  if(models.has(level))return models.get(level)
  const [threshold,score,paths]=({standard:[.32,1.5,4],boost:[.255,1.55,4],high:[.18,1.9,12]})[level]
- const kws=new KeywordSpotter({featConfig:{sampleRate:16000,featureDim:80},modelConfig:{
+ let temp,kws
+ try{
+  if(wakeWord!==DEFAULT_WAKE_WORD){temp=fs.mkdtempSync(path.join(os.tmpdir(),'deepspeak-kws-'));fs.writeFileSync(path.join(temp,'keyword.txt'),keywordLine+'\n','utf8')}
+  kws=new KeywordSpotter({featConfig:{sampleRate:16000,featureDim:80},modelConfig:{
  transducer:{encoder:file('encoder'),decoder:file('decoder'),joiner:file('joiner')},
- tokens:dir+'tokens.txt',numThreads:1,provider:'cpu',debug:0},keywordsFile:'./fish.txt',keywordsThreshold:threshold,keywordsScore:score,numTrailingBlanks:1,maxActivePaths:paths})
+ tokens:dir+'tokens.txt',numThreads:1,provider:'cpu',debug:0},keywordsFile:temp?path.join(temp,'keyword.txt'):'./fish.txt',keywordsThreshold:threshold,keywordsScore:score,numTrailingBlanks:1,maxActivePaths:paths})
+ }finally{if(temp)fs.rmSync(temp,{recursive:true,force:true})}
  models.set(level,kws);return kws
 }
 detector('standard')
