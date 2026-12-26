@@ -20,7 +20,7 @@ export async function inspect(online=false,probe=reach){
  try{
   const p=JSON.parse(readFileSync('package.json','utf8'))
   JSON.parse(readFileSync('aliases.json','utf8'));JSON.parse(readFileSync('wake.json','utf8'))
-  if(p.version!=='1.0.4'||!['local-music.mjs','music-link.mjs','playback-feedback.mjs','recovery.mjs','playlist-pick.mjs','tsbot-install.mjs','fish-account.mjs','fish-source.mjs','fish-player.mjs','fish-quality.mjs','FishClock.exe','main.mjs','services.mjs','music-context.mjs','receipts.mjs','song-prefs.mjs','music-panel.mjs','music-cache.mjs','music-plan.mjs','catalog.mjs','activity.mjs','wake.wav','fish.txt','han.txt','tts.mjs','read-aloud.mjs','queue.mjs','setup-web.cmd','diagnostics.mjs'].every(x=>existsSync(x)))results.files='缺失或版本不符'
+  if(p.version!=='1.1.0'||!['local-music.mjs','music-sources.mjs','music-link.mjs','playback-feedback.mjs','recovery.mjs','playlist-pick.mjs','tsbot-install.mjs','fish-account.mjs','fish-source.mjs','fish-player.mjs','fish-quality.mjs','FishClock.exe','main.mjs','services.mjs','music-context.mjs','receipts.mjs','song-prefs.mjs','music-panel.mjs','music-cache.mjs','music-plan.mjs','catalog.mjs','activity.mjs','wake.wav','fish.txt','han.txt','tts.mjs','read-aloud.mjs','queue.mjs','setup-web.cmd','diagnostics.mjs'].every(x=>existsSync(x)))results.files='缺失或版本不符'
  }catch{results.files='配置异常'}
  try{
   createRequire(new URL('./web-engine/package.json',import.meta.url)).resolve('playwright-core')

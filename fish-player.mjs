@@ -1,3 +1,5 @@
+import {createReadStream} from 'node:fs'
+import {trackRef,localAudio} from './music-sources.mjs'
 import {preset,gain} from './fish-quality.mjs'
 import {spawn} from 'node:child_process'
 import {pipeline} from 'node:stream/promises'
@@ -97,7 +99,12 @@ export async function cacheAudio(url,signal,{request=fetch,attempts=3,limit=96*1
   }finally{clearTimeout(timer);signal.removeEventListener('abort',abort);ctrl.abort()}
  }
 }
-async function* frames(url,signal){
+async function* frames(url,signal,options={}){
+ if(new URL(url).protocol==='file:'){
+  const file=await localAudio(url,options.root)
+  yield* decode(createReadStream(file),join(process.env.LOCALAPPDATA,'BigFatFish','player',name,'bin','ffmpeg.exe'),signal)
+  return
+ }
  const chunks=await cacheAudio(url,signal)
  yield* decode(Readable.from(drainChunks(chunks)),join(process.env.LOCALAPPDATA,'BigFatFish','player',name,'bin','ffmpeg.exe'),signal)
 }
@@ -112,7 +119,7 @@ function producer(source,url,post,options={}){
   let encoder
   try{
    encoder=musicEncoder(options.kbps)
-   for await(const frame of source(url,ctrl.signal)){
+   for await(const frame of source(url,ctrl.signal,options)){
     if(credits===0)await new Promise(r=>{wake=r})
     ctrl.signal.throwIfAborted()
     if(frame.length!==FRAME_BYTES)throw Error()
@@ -211,8 +218,8 @@ export function localPlayer(send,active,notice,source,report=()=>{}){
  function stop(){current?.finish()}
  async function play(id,url,quality,options={}){
   const {kbps}=preset(options.kbps)
-  if(!active()||!/^[1-9]\d{0,14}$/.test(id))return notice('仅可在正式运行并进入目标频道后播放。')
-  try{musicUrl(url)}catch{return notice('音源域名不受支持。')}
+  if(!active()||!trackRef(id))return notice('仅可在正式运行并进入目标频道后播放。')
+  try{if(trackRef(id).provider==='netease')musicUrl(url);else await localAudio(url,options.root)}catch{return notice('音源域名不受支持。')}
   stop()
   return new Promise(resolve=>{
    const queue=[]
@@ -287,7 +294,7 @@ export function localPlayer(send,active,notice,source,report=()=>{}){
     }catch{if(!active())finish('音乐频道连接中断 · 已发送 '+Math.round(count/50)+' 秒','连接中断');else finish('音频发送失败，请检查频道连接与发言权限。')}
    }
    try{
-    const settings={kbps,volume:options.volume}
+    const settings={kbps,volume:options.volume,root:options.root}
     command=source?producer(source,url,receive,settings):background(url,receive,settings)
     sample()
     stopClock=clock(tick,()=>finish('高精度时钟启动失败或已退出，请检查 FishClock.exe。'))

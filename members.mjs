@@ -13,7 +13,7 @@ export function chatParts(answer,name=''){
   line+=c
  }
  if(line)chunks.push(line)
- return chunks.slice(0,4).map(x=>'【大肥鱼】'+(name?'@'+name+' ':'')+x)
+ return chunks.slice(0,4).map(x=>'【DeepSpeak】'+(name?'@'+name+' ':'')+x)
 }
 export async function randomTrack(id){
  if(!validID(id))throw Error()

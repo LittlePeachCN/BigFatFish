@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -20,11 +20,11 @@ using SD=System.Drawing;
 using Path=System.IO.Path;
 using Timer=System.Windows.Threading.DispatcherTimer;
 
-[assembly:System.Reflection.AssemblyTitle("大肥鱼 · TeamSpeak 点歌与问答")]
-[assembly:System.Reflection.AssemblyProduct("大肥鱼")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.0.4")]
-[assembly:System.Reflection.AssemblyVersion("1.0.4.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.0.4.0")]
+[assembly:System.Reflection.AssemblyTitle("DeepSpeak · TeamSpeak 点歌与问答")]
+[assembly:System.Reflection.AssemblyProduct("DeepSpeak")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.1.0.0")]
 
 partial class Fish:Window{
  Grid root;
@@ -59,14 +59,14 @@ partial class Fish:Window{
  static Stream Asset(string s){return typeof(Fish).Assembly.GetManifestResourceStream(s);}
  static BitmapImage Art(){using(var a=Asset("Avatar.png")){var b=new BitmapImage();b.BeginInit();b.CacheOption=BitmapCacheOption.OnLoad;b.StreamSource=a;b.EndInit();b.Freeze();return b;}}
  void Click(string name,Action run){
-  B(name).Click+=(s,e)=>{try{run();}catch(Exception ex){Log(ex.Message,"错误");if(N<Grid>("Shade").IsVisible&&!check)MessageBox.Show(this,ex.Message,"大肥鱼");}};
+  B(name).Click+=(s,e)=>{try{run();}catch(Exception ex){Log(ex.Message,"错误");if(N<Grid>("Shade").IsVisible&&!check)MessageBox.Show(this,ex.Message,"DeepSpeak");}};
  }
  void Restore(){if(closing)return;if(mini!=null)mini.Hide();Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();}
  void RestoreOnUI(){Dispatcher.BeginInvoke(new Action(Restore));}
  public Fish(bool test,bool auto){
   check=test;
   using(var x=Asset("Main.xaml"))root=(Grid)XamlReader.Load(x);
-  Title="大肥鱼  ·  TeamSpeak 点歌与问答 v1.0.4";
+  Title="DeepSpeak  ·  TeamSpeak 点歌与问答 v1.1.0 Beta.1";
   InitShell();var avatar=Art();Icon=avatar;N<Image>("Avatar").Source=avatar;
   PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape&&N<Grid>("Shade").IsVisible){ShowSettings(false);e.Handled=true;}};
   N<ListBox>("Events").ItemsSource=rows;
@@ -85,9 +85,9 @@ partial class Fish:Window{
   Click("Start",()=>{if(proc!=null)Stop();else Run("live");});
   if(!test){
    using(var stream=Asset("BigFatFish.ico"))trayIcon=new SD.Icon(stream,32,32);
-   tray=new Forms.NotifyIcon{Icon=trayIcon,Visible=true,Text="大肥鱼 · 语音点歌"};
+   tray=new Forms.NotifyIcon{Icon=trayIcon,Visible=true,Text="DeepSpeak · 语音点歌"};
    var menu=new Forms.ContextMenuStrip();
-   menu.Items.Add("打开大肥鱼",null,(s,e)=>RestoreOnUI());
+   menu.Items.Add("打开DeepSpeak",null,(s,e)=>RestoreOnUI());
    InitCompact(menu);
    menu.Items.Add("退出",null,(s,e)=>Dispatcher.BeginInvoke(new Action(Close)));
    tray.ContextMenuStrip=menu;
@@ -154,7 +154,7 @@ partial class Fish:Window{
   N<System.Windows.Shapes.Ellipse>("LinkDot").Fill=ColorOf(connected?"#16BB88":"#8B9BB1");
   if(!connected)TextAt("PeersValue","—");else if(online!=null)TextAt("PeersValue",online.Length.ToString());
   N<System.Windows.Shapes.Ellipse>("Dot").Fill=ColorOf(connected?"#72FFCC":"#C4D7FF");
-  if(tray!=null)tray.Text="大肥鱼 · "+tag;
+  if(tray!=null)tray.Text="DeepSpeak · "+tag;
   Tick();
  }
  string ModeText(){return mode=="dry"?"试运行":mode=="probe"?"只测唤醒":"正式运行";}
@@ -231,7 +231,7 @@ partial class Fish:Window{
   currentVault=GetVault();
   currentBook=cmd=="live"||cmd=="dry"||cmd=="lookup"?currentVault.Read():Notebook.Default();
   useInternal=(mode=="live"||mode=="dry")&&InternalPreferred();
-  string config=mode=="preview"?json.Serialize(new {phrase=TextOf("Phrase"),qa=On("QA")}):json.Serialize(new {internalPlayer=useInternal,musicNotice=On("MusicNotice"),musicArt=On("MusicArt"),talkHistory=On("TalkHistory"),browse=On("Browse"),dynamic=On("Dynamic"),chat=On("Chat"),textMusic=On("TextMusic"),textWeb=On("TextWeb"),readText=On("ReadText"),serial=On("Serial"),limit=RangeValue("Limit",1,50),perUser=RangeValue("PerUser",1,10),waitSecs=RangeValue("WaitSecs",10,600),taskSecs=RangeValue("TaskSecs",10,180),persona=currentBook.cards[currentBook.current],longMemory=currentBook.enabled,notes=currentBook.enabled?currentBook.notes:null,level=Level(),phrase=mode=="lookup"?TextOf("Phrase"):"",key=(mode=="list"||mode=="probe")?"":P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=mode=="list"?"0":Id(),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA"),voice=On("Tide")?"tide":"stella",chime=On("Chime"),reply=ReplyMode(),mention=On("Mention"),songPrefs=currentBook.songPrefs,tts=(mode=="live"||mode=="dry"||mode=="lookup")?tts:null,reader=currentBook.reader,members=currentBook.members});
+  string config=mode=="preview"?json.Serialize(new {phrase=TextOf("Phrase"),qa=On("QA")}):json.Serialize(new {internalPlayer=useInternal,musicSource=PreferredMusicSource(),musicCatalog=MusicCatalog(),musicRate=fishRate,musicVolume=fishVolume,musicNotice=On("MusicNotice"),musicArt=On("MusicArt"),talkHistory=On("TalkHistory"),browse=On("Browse"),dynamic=On("Dynamic"),chat=On("Chat"),textMusic=On("TextMusic"),textWeb=On("TextWeb"),readText=On("ReadText"),serial=On("Serial"),limit=RangeValue("Limit",1,50),perUser=RangeValue("PerUser",1,10),waitSecs=RangeValue("WaitSecs",10,600),taskSecs=RangeValue("TaskSecs",10,180),persona=currentBook.cards[currentBook.current],longMemory=currentBook.enabled,notes=currentBook.enabled?currentBook.notes:null,level=Level(),phrase=mode=="lookup"?TextOf("Phrase"):"",key=(mode=="list"||mode=="probe")?"":P("Key").Password.Trim(),server=TextOf("Server"),pass=P("Pass").Password,channel=mode=="list"?"0":Id(),cp=P("Cp").Password,music=TextOf("Uid"),qa=On("QA"),voice=On("Tide")?"tide":"stella",chime=On("Chime"),reply=ReplyMode(),mention=On("Mention"),songPrefs=currentBook.songPrefs,tts=(mode=="live"||mode=="dry"||mode=="lookup")?tts:null,reader=currentBook.reader,members=currentBook.members});
   var p=new Process{StartInfo=new ProcessStartInfo(NodeExe(),"main.mjs "+cmd+" --ipc"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8}};
   var inbox=new Inbox(this,p);
   DataReceivedEventHandler receive=(s,e)=>inbox.Push(e.Data);
@@ -264,7 +264,7 @@ partial class Fish:Window{
   try{
    bool fresh;
    using(var mutex=new Mutex(true,test?null:@"Local\BigFatFish_TS_Assistant",out fresh)){
-    if(!fresh){MessageBox.Show("请先退出旧版大肥鱼，包括托盘里的窗口，再打开 v1.0.4。","大肥鱼");return 1;}
+    if(!fresh){MessageBox.Show("请先退出旧版DeepSpeak，包括托盘里的窗口，再打开 v1.1.0。","DeepSpeak");return 1;}
     var app=new Application();
     var f=new Fish(test,args.Contains("--auto"));
     if(test){
@@ -317,7 +317,7 @@ partial class Fish:Window{
     }
     return app.Run(f);
    }
-  }catch(Exception ex){if(test)File.WriteAllText("check-error.txt",ex.ToString());else MessageBox.Show(ex.Message,"大肥鱼");return 5;}
+  }catch(Exception ex){if(test)File.WriteAllText("check-error.txt",ex.ToString());else MessageBox.Show(ex.Message,"DeepSpeak");return 5;}
  }
 }
 

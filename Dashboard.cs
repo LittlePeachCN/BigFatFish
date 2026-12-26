@@ -37,7 +37,7 @@ partial class Fish {
   TextAt("LogTitle",id=="Logs"?"事件明细":id=="Home"?"最近活动":"运行日志");
   if(id=="Dialog"){
    TextAt("TalkEmptyTitle",On("TalkHistory")?"暂无对话":"对话显示已关闭");
-   TextAt("TalkEmptyHint",On("TalkHistory")?"通过语音唤醒，或在频道发送 @大肥鱼 加上问题":"可在系统设置的连接与常规中启用");
+   TextAt("TalkEmptyHint",On("TalkHistory")?"通过语音唤醒，或在频道发送 @DeepSpeak 加上问题":"可在系统设置的连接与常规中启用");
    N<ScrollViewer>("TalkScroll").ScrollToEnd();
   }
   if(rows.Count>0&&N<Grid>("Work").Visibility==Visibility.Visible)N<ListBox>("Events").ScrollIntoView(rows[rows.Count-1]);
@@ -132,7 +132,7 @@ partial class Fish {
   var caption=new TextBlock{FontSize=12,Text=DateTime.Now.ToString("HH:mm:ss")+"    "+e.label+"  ·  "+(e.source=="text"?"文字":"语音")};
   caption.SetResourceReference(TextBlock.ForegroundProperty,"Muted");box.Children.Add(caption);
   box.Children.Add(new TextBlock{Text=e.message,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,10)});
-  var response=new Border{Padding=new Thickness(14,11,14,11),CornerRadius=new CornerRadius(10),Child=new TextBlock{Text="大肥鱼    "+e.text,TextWrapping=TextWrapping.Wrap,LineHeight=23}};
+  var response=new Border{Padding=new Thickness(14,11,14,11),CornerRadius=new CornerRadius(10),Child=new TextBlock{Text="DeepSpeak    "+e.text,TextWrapping=TextWrapping.Wrap,LineHeight=23}};
   response.SetResourceReference(Border.BackgroundProperty,"Soft");box.Children.Add(response);
   if(list.Children.Count>=80)list.Children.RemoveAt(0);
   list.Children.Add(box);ShowPanel("TalkEmpty",false);

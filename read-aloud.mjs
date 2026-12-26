@@ -84,7 +84,7 @@ export function createReader({settings,defaultVoice,ready,busy,synthesize,play,p
   if(data.action==='preview'&&!trial){
    trial=new AbortController()
    try{
-    const pcm=await synthesize(voice(data),'你好，我是大肥鱼。这是语音代读试听。',trial.signal)
+    const pcm=await synthesize(voice(data),'你好，我是 DeepSpeak。这是语音代读试听。',trial.signal)
     if(!trial.signal.aborted)preview(speechRate(pcm,cfg.rate),volume())
    }catch{if(!trial.signal.aborted)log('代读试听失败，请检查 TTS 服务','注意')}
    finally{trial=null}
@@ -95,7 +95,7 @@ export function createReader({settings,defaultVoice,ready,busy,synthesize,play,p
 
 export function channelSender(event,peers,self,excluded){
  const p=peers.get(event.invokerID)
- if(event.targetMode!==2||event.invokerID===self||!p?.uid||p.uid!==String(event.invokerUID)||excluded.includes(p.uid)||['大肥鱼','大肥鱼·音乐','大肥鱼-音乐','超级歌姬'].includes(p.name))return
+ if(event.targetMode!==2||event.invokerID===self||!p?.uid||p.uid!==String(event.invokerUID)||excluded.includes(p.uid)||['大肥鱼','大肥鱼·音乐','大肥鱼-音乐','DeepSpeak','DeepSpeak·音乐','超级歌姬'].includes(p.name))return
  return p.uid
 }
 

@@ -20,13 +20,37 @@ partial class Fish{
  bool InternalPreferred(){
   try{return File.ReadAllText(RouteFile).Trim()=="internal";}catch{return false;}
  }
+ string MusicSourceFile{get{return System.IO.Path.Combine(playerBase,"music-source.txt");}}
+ string MusicCatalogFile{get{return System.IO.Path.Combine(playerBase,"music-catalog.txt");}}
+ string PreferredMusicSource(){try{var s=File.ReadAllText(MusicSourceFile).Trim();return s=="qq"||s=="kugou"||s=="netease"?s:"auto";}catch{return "auto";}}
+ string MusicCatalog(){try{return File.ReadAllText(MusicCatalogFile).Trim();}catch{return "";}}
+ void MusicSourcePanel(StackPanel view){
+  view.Children.Add(Line("多音源 · Beta.1","Ink",14,true));
+  var names=new[]{"自动（网易云优先）","网易云（不自动回退）","QQ 音乐优先（授权本地）","酷狗音乐优先（授权本地）"};
+  var ids=new[]{"auto","netease","qq","kugou"};
+  var combo=new ComboBox{ItemsSource=names,SelectedIndex=Array.IndexOf(ids,PreferredMusicSource()),Margin=new Thickness(0,6,0,6)};
+  combo.SelectionChanged+=(s,e)=>{try{Directory.CreateDirectory(playerBase);if(combo.SelectedIndex>=0)File.WriteAllText(MusicSourceFile,ids[combo.SelectedIndex]);}catch{NoticeMusic("音源偏好保存失败。");}};
+  view.Children.Add(combo);
+  var hint=Line(MusicCatalog()==""?"尚未导入授权本地音乐清单":MusicCatalog(),"Sub",12);
+  hint.TextWrapping=TextWrapping.Wrap;
+  view.Children.Add(hint);
+  var row=new WrapPanel();
+  row.Children.Add(MusicButton("导入本地音源清单",()=>{
+   var dlg=new Microsoft.Win32.OpenFileDialog{Filter="JSON 音源清单 (*.json)|*.json",CheckFileExists=true};
+   if(dlg.ShowDialog()!=true)return;
+   try{Directory.CreateDirectory(playerBase);File.WriteAllText(MusicCatalogFile,dlg.FileName);hint.Text=dlg.FileName;}catch{NoticeMusic("音源清单路径保存失败。");}
+  }));
+  row.Children.Add(MusicButton("移除清单",()=>{try{if(File.Exists(MusicCatalogFile))File.Delete(MusicCatalogFile);hint.Text="尚未导入授权本地音乐清单";}catch{NoticeMusic("移除失败。");}}));
+  view.Children.Add(row);
+  view.Children.Add(Line("仅内置播放器可用；QQ/酷狗在线曲库尚未接入。修改后停止并重新运行；网易云扫码登录不变。","Sub",12));
+ }
  void PlayerRoute(StackPanel view){
   var toggle=new CheckBox{Content="语音和频道 @ 点歌使用内置播放器",IsChecked=InternalPreferred(),Margin=new Thickness(0,10,0,3),FontSize=14,FontWeight=FontWeights.SemiBold};
   toggle.SetResourceReference(CheckBox.ForegroundProperty,"Ink");
   var hint=Line("","Sub",12);
   Action describe=()=>{
    bool enabled=toggle.IsChecked==true;
-   hint.Text=(enabled?"独立 TS 客户端「大肥鱼·音乐」播放，问答不会打断音乐。需两个频道席位。":"当前选择超级歌姬。手动输入歌曲 ID 时由独立音乐客户端播放。")+(proc!=null&&enabled!=useInternal?"  请停止并重新运行以切换。":"  切换后下次启动运行生效。");
+   hint.Text=(enabled?"独立 TS 客户端「DeepSpeak·音乐」播放，问答不会打断音乐。需两个频道席位。":"当前选择超级歌姬。手动输入歌曲 ID 时由独立音乐客户端播放。")+(proc!=null&&enabled!=useInternal?"  请停止并重新运行以切换。":"  切换后下次启动运行生效。");
   };
   toggle.Click+=(s,e)=>{
    try{
@@ -250,7 +274,7 @@ partial class Fish{
   var view=new StackPanel();
   view.Children.Add(Line("内置播放  ·  网易云音乐","Ink",18,true));
   view.Children.Add(Line("使用大肥鱼现有的 TS 连接。无需启动 TSBot 控制台或额外机器人。","Sub",13));
-  PlayerRoute(view);
+  PlayerRoute(view); MusicSourcePanel(view);
   var row=new WrapPanel{Margin=new Thickness(0,10,0,8)};
   installFish=MusicButton("部署组件",()=>FishRequest("install"));
   scanFish=MusicButton("扫码登录",()=>FishRequest("login"));

@@ -200,7 +200,7 @@ import {spawn} from 'node:child_process'
 
 test('full main.mjs IPC process: @大肥鱼 loads playlist overwriting queue, then plays song in playlist via DS preemptively',{timeout:15000},async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fish-beta4-'))
- for(const name of ['main.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
+ for(const name of ['main.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','music-sources.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
  fs.cpSync('vendor',path.join(dir,'vendor'),{recursive:true})
  const put=(n,body)=>{const f=path.join(dir,n);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)}
  put('model/tokens.txt','');put('model/model.int8.onnx','')
@@ -221,7 +221,7 @@ test('full main.mjs IPC process: @大肥鱼 loads playlist overwriting queue, th
  put(lib+'mock.js',[
   "import {EventEmitter} from 'node:events'",
   "export const generateIdentity=()=>({export:()=>'mock'}), parseIdentity=generateIdentity, defaultClientShouldRetry=()=>false, ErrorCode={}, sendChannelMessage=(c,s)=>{}, moveClient=(c,id,n)=>c.channelID=n",
-  "export class Client extends EventEmitter{channelID=1n;constructor(i,s,n){super();this.name=n;this.clientID=n==='大肥鱼·音乐'?2:1}",
+  "export class Client extends EventEmitter{channelID=1n;constructor(i,s,n){super();this.name=n;this.clientID=n==='DeepSpeak·音乐'?2:1}",
   " view={children:()=>[{id:1n,name:'开黑房'}],clientsIn:()=>[{id:4,uid:'u1',nickname:'阿伟'}]};",
   " sendVoice(p,c){}",
   " connect(){if(this.clientID===1){setTimeout(()=>this.emit('textMessage',{invokerID:4,invokerUID:'u1',targetMode:2,message:'@大肥鱼 播放我的歌单'}),120);setTimeout(()=>this.emit('textMessage',{invokerID:4,invokerUID:'u1',targetMode:2,message:'@大肥鱼 帮我播放歌单中的心之所在'}),450);setTimeout(()=>this.emit('textMessage',{invokerID:4,invokerUID:'u1',targetMode:2,message:'@大肥鱼 清空歌单'}),1100)}}",

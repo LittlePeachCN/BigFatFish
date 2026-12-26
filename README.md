@@ -1,6 +1,17 @@
-# 大肥鱼 · BigFatFish
+# DeepSpeak（原大肥鱼 / formerly BigFatFish）
 
-## 最新版本 / Latest release — v1.0.4
+## 测试版本 / Pre-release — v1.1.0 Beta.1
+
+**DeepSpeak** 正式更名，继续内置 TSBot。本阶段是多音源基础架构，网易云在线播放保留；QQ 音乐与酷狗音乐仅支持用户已获授权的本地音频清单，**尚无在线曲库、在线登录或在线歌单支持**。
+
+DeepSpeak introduces a source-aware playback foundation with integrated TSBot. NetEase playback remains supported; QQ Music and Kugou are local authorized-file imports only, not online catalogs or login integrations.
+
+- 统一音源 ID、音源优先级、指定音源点歌和混合队列 / Provider-qualified IDs, priorities, explicit source requests and mixed queues.
+- 保留原有多模型 TTS、语音唤醒词“大肥鱼”及用户数据路径；频道支持 @DeepSpeak 和旧称 / Existing TTS, wake word and data compatibility retained.
+- Windows x64 封装回归 385/385 通过，WPF 自检通过；实际频道与在线接口仍需联调 / Packaging regression: 385/385, WPF self-check passed; live integration pending.
+- [Beta.1 预发行 / Pre-release](https://github.com/LittlePeachCN/BigFatFish/releases/tag/v1.1.0-beta.1) · [音源配置 / Music source setup](MUSIC-SOURCES.md) · [稳定版本 / Stable v1.0.4](https://github.com/LittlePeachCN/BigFatFish/releases/tag/v1.0.4)
+
+## 稳定版本 / Stable release — v1.0.4
 
 本次更新聚焦 **独立语音合成与多成员自定义音色**。大肥鱼自己的语音仍可使用 DeepSeek Stella / Tide，指定 TeamSpeak UID 的频道代读则可分别绑定千问、火山引擎或 DeepSeek 音色。
 
@@ -25,9 +36,9 @@ This release introduces independent assistant and per-member text-to-speech voic
 
 ## 简体中文
 
-大肥鱼让你在 TeamSpeak 频道里用自然语言点歌、控制播放和与 AI 聊天。喊出唤醒词「大肥鱼」，直接说出想听的歌曲或问题，无需切出游戏。
+DeepSpeak 让你在 TeamSpeak 频道里用自然语言点歌、控制播放和与 AI 聊天。喊出唤醒词「大肥鱼」，直接说出想听的歌曲或问题，无需切出游戏。
 
-大肥鱼集成了 **TSBot**，将 TeamSpeak 机器人、语音交互和音乐播放整合到同一个应用中，而不只是向外部歌姬发送点歌指令。
+DeepSpeak 集成了 **TSBot**，将 TeamSpeak 机器人、语音交互和音乐播放整合到同一个应用中，而不只是向外部歌姬发送点歌指令。
 
 ### 主要功能
 
@@ -58,9 +69,9 @@ This release introduces independent assistant and per-member text-to-speech voic
 
 ## English
 
-BigFatFish brings hands-free music requests and AI conversations to TeamSpeak. Say the wake word “大肥鱼” (Dà féi yú), then request a song, control playback or ask a question without leaving your game.
+DeepSpeak brings hands-free music requests and AI conversations to TeamSpeak. Say the wake word “大肥鱼” (Dà féi yú), then request a song, control playback or ask a question without leaving your game.
 
-BigFatFish integrates **TSBot**, bringing TeamSpeak bot functionality, voice interaction, and music playback together in one application rather than merely sending requests to an external music bot.
+DeepSpeak integrates **TSBot**, bringing TeamSpeak bot functionality, voice interaction, and music playback together in one application rather than merely sending requests to an external music bot.
 
 ### Features
 

@@ -70,7 +70,7 @@ export function feedback({getMusic,send,show,writeAvatar,load=artwork,log,enable
  function notice(text){
   const mc=getMusic()
   if(!mc||!enabled())return
-  chat=chat.then(()=>{if(mc===getMusic())return send('【大肥鱼·音乐】'+clean(text))})
+  chat=chat.then(()=>{if(mc===getMusic())return send('【DeepSpeak·音乐】'+clean(text))})
    .catch(()=>log('频道通知失败，请检查文字权限'))
  }
  function avatar(image,g){

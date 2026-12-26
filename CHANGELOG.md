@@ -1,4 +1,11 @@
-# 大肥鱼 (BigFatFish) 变更日志
+# DeepSpeak（原大肥鱼 / BigFatFish）变更日志
+
+## v1.1.0 Beta.1 — DeepSpeak 与多音源基础
+
+- 正式改名 DeepSpeak，保留旧数据目录、内部 EXE、AppId 及语音唤醒词。
+- 引入平台标识、源优先级、显式指定源、授权本地清单与混合队列。网易云路径保留；QQ/酷狗未接入在线授权接口。
+- Windows x64 实际封装，385/385 回归通过，WPF 自检通过；真实频道和在线源尚待联调。
+- Pre-release only; the stable v1.0.4 release remains available.
 
 ## v1.0.4 独立语音与自定义音色档案
 

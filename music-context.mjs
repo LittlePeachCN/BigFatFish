@@ -1,3 +1,4 @@
+import {trackRef,songCommand} from './music-sources.mjs'
 import {receipts,sameRecording} from './receipts.mjs'
 // Session-only. UID keys never become part of model prompts or network queries.
 const clean=x=>String(x??'').replace(/[\p{C}]/gu,' ').trim().slice(0,96)
@@ -126,7 +127,7 @@ export function musicContext(clock=Date.now,internal=false){
   const result={...base,entry,item:id?item:null,info,query:[title,singer].filter(Boolean).join(' ')}
   if(index&&list&&/^(?:那就|请|帮我|给我)*(?:播放|放|来|点播|我要听|我想听)(?:刚才推荐的|刚才的)?(?:第[一二三四五六七八九十\d]+首|最后一首)(?:歌|吧)?$/.test(q))result.action={query:title,prefix:'w'}
   else if(replay.test(q)&&!/^播放$|^放$/.test(q)){
-   if(id&&/^[1-9]\d{0,14}$/.test(String(id)))result.action={replay:true,command:'!wn https://music.163.com/song?id='+id,selection:{goal:item.goal?.title?item.goal:{title:item.track.title||'',artist:item.track.artists?.[0]||''},track:item.track,preference:item.preference}}
+   if(id&&trackRef(String(id))&&(entry.internal||trackRef(String(id)).provider==='netease'))result.action={replay:true,command:songCommand(String(id),true),selection:{goal:item.goal?.title?item.goal:{title:item.track.title||'',artist:item.track.artists?.[0]||''},track:item.track,preference:item.preference}}
    else if(!id)result.action={query:title,prefix:'w'}
   }
   if((asking.test(q)||/的歌手|作曲人|这首歌的背景|歌词含义/.test(q))&&!result.action&&!/帮我放|给我放|我想听|我要听|帮我播放|换成/.test(q))result.question=true

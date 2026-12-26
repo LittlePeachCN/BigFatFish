@@ -147,5 +147,5 @@ test('release version matches desktop, node, docs and diagnostics',async()=>{
  assert.ok(read('BigFatFish.cs').includes('AssemblyFileVersion("'+fileVersion+'")'))
  assert.ok(read('diagnostics.mjs').includes("p.version!=='"+v+"'"))
  assert.ok(read('main.mjs').includes(' · '+v+' · '))
- assert.ok(read('README.md').includes('BigFatFish-'+v+'.zip'))
+ assert.ok(read('README.md').includes('DeepSpeak-'+v+'-beta.1-source.zip'))
 })

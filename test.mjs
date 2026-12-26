@@ -54,7 +54,7 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
  const embedded=['embedded','spoken','both'].includes(qa)
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fish-test-'))
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- for(const name of ['main.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','render.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
+ for(const name of ['main.mjs','recovery.mjs','playlist-pick.mjs','music-link.mjs','playback-feedback.mjs','local-music.mjs','music-sources.mjs','tts.mjs','read-aloud.mjs','queue-request.mjs','fish-player.mjs','fish-quality.mjs','tsbot-install.mjs','music-cache.mjs','music-panel.mjs','song-prefs.mjs','receipts.mjs','music-context.mjs','music-plan.mjs','catalog.mjs','activity.mjs','services.mjs','events.mjs','queue.mjs','reader.mjs','render.mjs','public-web.mjs','research.mjs','decision.mjs','persona.mjs','versions.mjs','answers.mjs','channel-audio.mjs','chime.mjs','wake.json','original.mjs','correction.mjs','cloud.mjs','core.mjs','voice.mjs','members.mjs','phonetic.mjs','han.txt','aliases.json'])fs.copyFileSync(name,path.join(dir,name))
  fs.cpSync('vendor',path.join(dir,'vendor'),{recursive:true})
  const put=(n,body)=>{let f=path.join(dir,n);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)}
  put('model/tokens.txt','');put('model/model.int8.onnx','')
@@ -70,7 +70,7 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
  put(lib+'mock.js',[
  "import {EventEmitter} from 'node:events'",
  "export const generateIdentity=()=>({export:()=> 'mock'}), parseIdentity=generateIdentity, defaultClientShouldRetry=()=>false, ErrorCode={}, sendChannelMessage=(c,s)=>console.log('SENT '+s),moveClient=(c,id,n)=>c.channelID=n",
- "export class Client extends EventEmitter{channelID=1n;constructor(i,s,n){super();this.name=n;this.clientID=n==='大肥鱼·音乐'?2:1}view={children:p=>p?[]:[{id:2n,name:'音乐厅'}],clientsIn:()=>[{id:3,uid:'m',nickname:'超级歌姬'},{id:4,uid:'u',nickname:'朋友'}]};",
+ "export class Client extends EventEmitter{channelID=1n;constructor(i,s,n){super();this.name=n;this.clientID=n==='DeepSpeak·音乐'?2:1}view={children:p=>p?[]:[{id:2n,name:'音乐厅'}],clientsIn:()=>[{id:3,uid:'m',nickname:'超级歌姬'},{id:4,uid:'u',nickname:'朋友'}]};",
  "sendVoice(p,c){if(c===5){if(this.clientID!==2)throw Error('music used speech client');console.log('MUSIC_FRAME')}else{if(this.clientID!==1)throw Error('speech used music client');console.log(p.length?'CHIME_FRAME':'CHIME_END')}} connect(){setTimeout(()=>{for(const clientID of [3,4])for(let seq=0;seq<=10;seq++)this.emit('voiceData',{clientID,seq,codec:4,data:new Uint8Array(seq===10?0:20)})},100);setTimeout(()=>{for(let seq=0;seq<=10;seq++)this.emit('voiceData',{clientID:4,seq,codec:4,data:new Uint8Array(seq===10?0:20)})},350)}disconnect(){} }"
  ].join('\n'))
  if(qa==='reader'){
@@ -145,9 +145,9 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
    const e=JSON.parse(line)
    p.stdin.write(JSON.stringify({v:1,type:'song_sync',key:e.key,ok:true,items:[e.rule]})+'\n')
   }
-  if(out.includes('SENT 【大肥鱼】'))p.stdin.end()
+  if(out.includes('SENT 【DeepSpeak】'))p.stdin.end()
   return
- }if(qa==='choice'){if(out.includes('SENT !w '))p.stdin.end();return}if(qa==='plain'||qa==='receipt'||qa==='song'||qa==='failed'){if(out.includes('SENT 【大肥鱼】'))p.stdin.end();return}if(qa==='ipc'){if(out.includes('"state":"end"'))p.stdin.end();return}if(qa==='multi'){if(out.split('CHIME_END').length===3)p.stdin.end();return}if(qa==='chat'){if(out.includes('文字预览 ·')||out.includes('SENT '))p.stdin.end();return}if(out.includes('· !x')||out.includes('SENT')||(qa&&/CHIME_END|PCM_END/.test(out))||(mode==='probe'&&out.split('本地检测').length===3))p.stdin.end()})
+ }if(qa==='choice'){if(out.includes('SENT !w '))p.stdin.end();return}if(qa==='plain'||qa==='receipt'||qa==='song'||qa==='failed'){if(out.includes('SENT 【DeepSpeak】'))p.stdin.end();return}if(qa==='ipc'){if(out.includes('"state":"end"'))p.stdin.end();return}if(qa==='multi'){if(out.split('CHIME_END').length===3)p.stdin.end();return}if(qa==='chat'){if(out.includes('文字预览 ·')||out.includes('SENT '))p.stdin.end();return}if(out.includes('· !x')||out.includes('SENT')||(qa&&/CHIME_END|PCM_END/.test(out))||(mode==='probe'&&out.split('本地检测').length===3))p.stdin.end()})
  p.stderr.on('data',s=>out+=s);p.stdin.on('error',()=>{})
  p.stdin.write(JSON.stringify({key:'mock',server:'mock',channel:'2',chime:!qa,internalPlayer:embedded,...(qa==='reader'?{qa:false,chat:false,reader:{enabled:true,items:[{uid:'u',enabled:true}]}}:{})})+'\n')
  const exit=await new Promise(r=>p.on('close',r))
@@ -170,15 +170,15 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
   return
  }
  if(qa==='choice'){
-  assert.match(out,/SENT 【大肥鱼】.*南风.*北海[\s\S]*SENT !w https:.*id=101/,out)
+  assert.match(out,/SENT 【DeepSpeak】.*南风.*北海[\s\S]*SENT !w https:.*id=101/,out)
   assert.equal(out.split('SENT !w ').length,2,out);return
  }
  if(qa==='pin'){
-  assert.ok(ack,out);assert.match(out,/SENT 【大肥鱼】.*已记住.*赤黑断龙/,out)
+  assert.ok(ack,out);assert.match(out,/SENT 【DeepSpeak】.*已记住.*赤黑断龙/,out)
   assert.equal(out.split('SENT !w ').length,2);return
  }
  if(qa==='plain'||qa==='receipt'||qa==='song'||qa==='failed'){
-  assert.match(out,(qa==='plain'||qa==='receipt')?/SENT 【大肥鱼】.*正在播放.*薄彩生.*赤黑断龙/:qa==='song'?/SENT 【大肥鱼】.*已提交.*薄彩生.*赤黑断龙/:/SENT 【大肥鱼】.*没有可核对/,out)
+  assert.match(out,(qa==='plain'||qa==='receipt')?/SENT 【DeepSpeak】.*正在播放.*薄彩生.*赤黑断龙/:qa==='song'?/SENT 【DeepSpeak】.*已提交.*薄彩生.*赤黑断龙/:/SENT 【DeepSpeak】.*没有可核对/,out)
   return
  }
  if(qa==='ipc'){
@@ -192,7 +192,7 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
   return
  }
  if(qa==='chat'){
-  assert.match(out,/【大肥鱼】@朋友 海水里有盐。/)
+  assert.match(out,/【DeepSpeak】@朋友 海水里有盐。/)
   assert.equal(out.includes('SENT'),mode==='live')
   assert.doesNotMatch(out,/MOCK_UPLOAD|CHIME_FRAME|PCM_END/)
   return
@@ -204,7 +204,7 @@ for(const scenario of ['live-reader','dry-reader','live-embedded','live-spoken',
  }
  assert.equal(out.split('MOCK_UPLOAD').length-1,(mode==='list'||mode==='probe')?0:1,out)
  if(qa){
-  assert.ok(out.includes('大肥鱼 · 海水里有盐。'),out)
+  assert.ok(out.includes('DeepSpeak · 海水里有盐。'),out)
   assert.ok(!out.includes('SENT'))
   assert.equal(out.includes('PCM_END'),mode==='dry')
   assert.equal(out.split('CHIME_FRAME').length-1,mode==='live'?19:0)

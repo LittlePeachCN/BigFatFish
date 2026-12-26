@@ -51,7 +51,7 @@ partial class Fish {
  void ShowHealth(Dictionary<string,string> result){
   var panel=N<StackPanel>("ChecksList");
   panel.Children.Clear();ShowPanel("ChecksEmpty",false);
-  var sb=new StringBuilder("大肥鱼 v1.0.4 诊断报告   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\n");
+  var sb=new StringBuilder("DeepSpeak v1.1.0 Beta.1 诊断报告   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+"\n");
   string note="网络可达只表示 HTTPS 服务有响应。不会检测密钥余额、发言权限或实际播放。";
   panel.Children.Add(Tile(Line(note,"Blue",13),"Tint"));
   foreach(var item in result){

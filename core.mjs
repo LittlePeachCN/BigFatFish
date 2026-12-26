@@ -81,7 +81,7 @@ export class Gate{
  }
 }
 export function eligible(v,me,peer,music,channel,target,qa=false){
- return Boolean(target && channel===target && peer && (music||qa) && !v.whisper && v.clientID!==me && peer.uid && peer.uid!==music && peer.name!=='超级歌姬' && peer.name!=='大肥鱼')
+ return Boolean(target && channel===target && peer && (music||qa) && !v.whisper && v.clientID!==me && peer.uid && peer.uid!==music && peer.name!=='超级歌姬' && !['大肥鱼','大肥鱼·音乐','大肥鱼-音乐','DeepSpeak','DeepSpeak·音乐'].includes(peer.name))
 }
 
 

@@ -117,7 +117,7 @@ partial class Fish{
   if(String.IsNullOrEmpty(r.key)||song.blocked||r.source=="test")return;
   var buttons=new WrapPanel{Margin=new Thickness(0,8,0,0)};
   foreach(var pair in new[]{new[]{"点播","play"},new[]{"插队","insert"},new[]{"设为首选","pin"},new[]{"排除此版","avoid"}}){
-   var label=pair[0];var action=pair[1];
+   var label=pair[0];var action=pair[1];if((action=="pin"||action=="avoid")&&song.songId!=null&&song.songId.Contains(":"))continue;
    var b=MusicButton(label,()=>{
     if((action=="pin"||action=="avoid")&&MessageBox.Show(this,"为点歌人 "+r.label+" 将《"+song.title+"》"+label+"？","个人版本偏好",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
     if((action=="play"||action=="insert")&&mode=="live"&&MessageBox.Show(this,label+" "+song.artist+"《"+song.title+"》到当前频道？","确认点歌",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;

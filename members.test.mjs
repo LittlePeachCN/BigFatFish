@@ -40,7 +40,7 @@ test('single track only from selected list and fail closed',async()=>{
 test('chat sanitation and chunking',()=>{
  const parts=chatParts('!w test\n[URL]'+'鱼'.repeat(200))
  assert.equal(parts.length,2)
- assert.ok(parts.every(x=>x.startsWith('【大肥鱼】')&&!/[\n\[]/.test(x)))
+ assert.ok(parts.every(x=>x.startsWith('【DeepSpeak】')&&!/[\n\[]/.test(x)))
 })
 test('only text skips voice, never posts during dry run or stale jobs',async()=>{
  const messages=[],logs=[]
@@ -48,7 +48,7 @@ test('only text skips voice, never posts during dry run or stale jobs',async()=>
  const a=createAnswers({reply:'text',mention:true},mode,x=>logs.push(x),assert.fail,x=>messages.push(x))
  for(const valid of [false,true])await a.speak('我是谁',()=>valid,{localAnswer:'你是阿伟。',member:members[0]})
  }
- assert.deepEqual(messages,['【大肥鱼】@阿伟 你是阿伟。'])
+ assert.deepEqual(messages,['【DeepSpeak】@阿伟 你是阿伟。'])
  assert.ok(logs.some(x=>x.includes('文字预览')))
 })
 test('local pinyin including surnames and similar finals',async()=>{

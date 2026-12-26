@@ -1,3 +1,4 @@
+import {trackRef,songCommand} from './music-sources.mjs'
 const commands=new Map(Object.entries({prev:'!s',next:'!x',pause:'!stop',resume:'!go',now:'!now',random:'!mode 随机播放',loop:'!mode 循环播放',single:'!mode 单曲循环',ordered:'!mode 顺序播放',shuffle:'!mode 随机循环'}))
 export function musicPanel({availability,send,save,clear,clock=Date.now}){
  const records=new Map()
@@ -7,7 +8,7 @@ export function musicPanel({availability,send,save,clear,clock=Date.now}){
   const list=new Map()
   for(const x of view.candidates){
    const t=pool.find(t=>String(t.id)===x.songId)
-   if(t&&!t.blocked&&/^[1-9]\d{0,14}$/.test(x.songId)&&t.title&&t.artists?.length)list.set(x.songId,t)
+   if(t&&!t.blocked&&trackRef(x.songId)&&t.title&&t.artists?.length)list.set(x.songId,t)
   }
   if(!list.size)return
   records.set(key,{list,pending:!!req.pendingChoice,owner:job.uid,goal:req.selection?.goal||req.panelGoal,label:job.label,time:clock()})
@@ -24,13 +25,13 @@ export function musicPanel({availability,send,save,clear,clock=Date.now}){
    const track=record?.list.get(songId)
    if(!track||clock()-record.time>=1800000)throw Error('候选已失效，请重新点歌')
    selection={track,goal:record.goal||{title:track.title,artist:track.artists[0]}}
-   if(action==='pin'||action==='avoid'){
+   if(action==='pin'||action==='avoid'){if(trackRef(songId)?.provider!=='netease')throw Error('本地音源暂不支持版本偏好')
     if(!state.live||!record.owner)throw Error('仅正式运行时可为点歌人保存偏好')
     busy=true
     try{return await save(action,record,selection)}finally{busy=false}
    }
    if(!['play','insert'].includes(action))throw Error('未知操作')
-   command=(action==='play'?'!w ':'!wn ')+'https://music.163.com/song?id='+songId
+   if(trackRef(songId)?.provider!=='netease'&&!state.internal)throw Error('本地音源仅内置播放器可用');command=songCommand(songId,action==='insert')
   }
   if(!state.online||state.paused)throw Error('超级歌姬离线或任务队列已暂停')
   if(clock()-last<1300)throw Error('操作过快，请稍后重试')

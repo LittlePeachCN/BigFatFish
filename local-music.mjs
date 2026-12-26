@@ -1,12 +1,13 @@
+import {trackRef,songCommand,sourceCommand} from './music-sources.mjs'
 const ID=/^[1-9]\d{0,14}$/
 const modes=['顺序播放','循环播放','单曲循环','随机播放','随机循环']
 export function songId(cmd){
- return /^!wn? https:\/\/music\.163\.com\/song\?id=([1-9]\d{0,14})$/.exec(cmd)?.[1]
+ return sourceCommand(cmd)||/^!wn? https:\/\/music\.163\.com\/song\?id=([1-9]\d{0,14})$/.exec(cmd)?.[1]
 }
 export function playlistId(cmd){
  return /^!gd https:\/\/music\.163\.com\/playlist\?id=([1-9]\d{0,14})$/.exec(cmd)?.[1]
 }
-export function localMusic({emit,player,started,changed,notice=()=>{},update=()=>{},failed=()=>{},recovering=()=>{},active=()=>true,timeout=35000,random=Math.random}){
+export function localMusic({emit,player,started,changed,notice=()=>{},update=()=>{},failed=()=>{},recovering=()=>{},active=()=>true,timeout=35000,random=Math.random,resolveSource}){
  let pending,loadingList,now,queue=[],history=[],mode='顺序播放',serial=0,generation=0,failures=0,hold=false,activePlaylist=null
  let ordinal=0
  function reorder(shuffle){
@@ -81,7 +82,7 @@ export function localMusic({emit,player,started,changed,notice=()=>{},update=()=
  function entry(id,meta){
   const track=meta.selection?.track||{id,title:'网易云 #'+id,artists:[]}
   const goal=meta.selection?.goal?.title?meta.selection.goal:{title:track.title,artist:track.artists?.[0]||''}
-  return {...meta,id,ordinal:++ordinal,selection:{...meta.selection,goal,track},cmd:'!w https://music.163.com/song?id='+id}
+  return {...meta,id,ordinal:++ordinal,selection:{...meta.selection,goal,track},cmd:songCommand(id)}
  }
  function enqueue(item,front=false){
   if(queue.length>=500)throw Error('待播队列已满（500 首）')
@@ -110,7 +111,10 @@ export function localMusic({emit,player,started,changed,notice=()=>{},update=()=
     else resolve(text||'内置播放 · 《'+title(item)+'》')
    }
    item.requested=true
-   if(!direct)emit('resolve_audio',{item:item.id,key:p.key})
+   if(!direct){
+    if(trackRef(item.id)?.provider==='netease')emit('resolve_audio',{item:item.id,key:p.key})
+    else Promise.resolve().then(()=>{if(!resolveSource)throw Error('未配置此音源');return resolveSource(item.id)}).then(data=>reply({...data,key:p.key}),e=>p.reject(e.message))
+   }
   })
  }
  function reply(data){
@@ -122,7 +126,7 @@ export function localMusic({emit,player,started,changed,notice=()=>{},update=()=
   p.loading=true
   const item=p.meta,run=generation
   const options={
-   kbps:data.kbps,volume:data.volume,
+   kbps:data.kbps,volume:data.volume,root:data.root,
    available:()=>pending===p&&p.valid(),
    first(){
     if(pending!==p)return

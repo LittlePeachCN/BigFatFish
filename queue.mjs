@@ -3,9 +3,9 @@ import {setTimeout as delay} from 'node:timers/promises'
 export function mention(event,peers,self,music){
  if(event.targetMode!==2||event.invokerID===self)return
  const p=peers.get(event.invokerID)
- if(!p||!p.uid||p.uid!==String(event.invokerUID)||p.uid===music||['超级歌姬','大肥鱼'].includes(p.name))return
+ if(!p||!p.uid||p.uid!==String(event.invokerUID)||p.uid===music||['超级歌姬','大肥鱼','DeepSpeak','DeepSpeak·音乐'].includes(p.name))return
  const raw=String(event.message||'').normalize('NFKC').trim()
- const match=raw.match(/^(?:@大肥鱼|@?\[url=client:\/\/(\d+)\/[^\]\r\n]*\]@?大肥鱼\[\/url\])(?:[\s,，:：、]+|$)(.*)$/iu)
+ const match=raw.match(/^(?:@(?:大肥鱼|DeepSpeak)|@?\[url=client:\/\/(\d+)\/[^\]\r\n]*\]@?(?:大肥鱼|DeepSpeak)\[\/url\])(?:[\s,，:：、]+|$)(.*)$/iu)
  if(!match||match[1]&&Number(match[1])!==self)return
  const text=match[2].trim()
  if(!text||text.length>(/https?:\/\//i.test(text)?1800:180)||/[\p{C}]/u.test(text))return

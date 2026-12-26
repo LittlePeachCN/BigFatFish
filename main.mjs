@@ -1,3 +1,4 @@
+import {createSources,sourceRequest,songCommand,trackRef,sourceLabels} from './music-sources.mjs'
 import {feedback,avatarWriter} from './playback-feedback.mjs'
 import {queueRequest,queueDelivery} from './queue-request.mjs'
 import {localMusic,songId,playlistId} from './local-music.mjs'
@@ -34,7 +35,7 @@ const mode=process.argv[2],ipc=process.argv.includes('--ipc')
 const {log,scoped,emit,packet}=events(ipc)
 observe(emit)
 const state=(state,message,slot=0)=>emit('state',{state,message,slot})
-const MUSIC_NAME='大肥鱼·音乐'
+const MUSIC_NAME='DeepSpeak·音乐'
 let reader,updates,local,player,client,musicConnection,connectMusic,musicAvailable,worker,answers,manageQueue,manageMusic,stopping=false
 const shutdown=new AbortController()
 let manualTicket=0
@@ -80,7 +81,7 @@ else source.once('line',line=>{
     if(data.action==='remove'){if(local)emit('music_result',{text:local.remove(data.key)?'已移除待播歌曲':'歌曲已离开待播队列',source:'internal'});return}
     if(['clear','reshuffle'].includes(data.action)){local?.run(data.action,{},()=>true).then(text=>emit('music_result',{text,source:'internal'})).catch(()=>{});return}
     if(data.action==='stop'){manualTicket++;if(local)updates?.notice('已停止播放并清空队列');local?.stop();player?.stop();emit('music_result',{text:'已停止内置播放。',source:'internal'})}
-    else if(data.action==='volume'){player?.volume(data.volume);updates?.volume(data.volume)}
+    else if(data.action==='volume'){config.musicVolume=data.volume;player?.volume(data.volume);updates?.volume(data.volume)}
     else if(data.action==='play'){
      const ticket=++manualTicket
      if(mode==='live')void connectMusic?.().then(()=>{
@@ -115,7 +116,7 @@ else source.once('line',line=>{
 async function start(cfg){
  if(mode==='audition'){
   try{
-   const pcm=await speech(cfg,cfg.auditionVoice||'default','你好，我是大肥鱼。这是语音合成试听。',shutdown.signal,log,(key,...args)=>{
+   const pcm=await speech(cfg,cfg.auditionVoice||'default','你好，我是 DeepSpeak。这是语音合成试听。',shutdown.signal,log,(key,...args)=>{
     if(!key)throw Error('缺少 DeepSeek 密钥')
     return synthesize(key,...args)
    })
@@ -174,10 +175,12 @@ async function start(cfg){
  const rules=songPrefs(cfg)
  const tracker=answers.music.tracker
  const internal=ipc&&cfg.internalPlayer===true&&['live','dry'].includes(mode)
+ const sources=createSources({catalogPath:cfg.musicCatalog,preferred:cfg.musicSource})
+ if(internal){const result=await sources.refresh();log('音源 · '+result.count+' 首授权本地歌曲 · '+(result.error||'已导入'))}
  musicAvailable=()=>active&&!stopping&&client.channelID===target&&(mode==='dry'||musicConnection?.ready)
  function showInternal(item,state){
   const t=item.selection.track
-  emit('playback',{state,title:t.title,artist:t.artists?.join(' / ')||'网易云音乐',album:t.album||'',label:item.label,artwork:item.artwork,cover:coverUrl(t.cover),...local.snapshot()})
+  emit('playback',{state,title:t.title,artist:t.artists?.join(' / ')||'网易云音乐',album:[t.source,t.album].filter(Boolean).join(' · '),label:item.label,artwork:item.artwork,cover:coverUrl(t.cover),...local.snapshot()})
   emit('receipt',{key:item.key,state})
  }
  if(internal){
@@ -190,11 +193,11 @@ async function start(cfg){
    log:msg=>log(msg,'注意'),
    show:item=>{if(active&&!stopping)showInternal(item,item.paused?'已暂停':'正在播放')}
   })
-  local=localMusic({player,emit,notice:updates.notice,active:musicAvailable,timeout:55000,update(item,view){
+  local=localMusic({player,emit,resolveSource:async id=>({...await sources.resolve(id),kbps:cfg.musicRate,volume:cfg.musicVolume}),notice:updates.notice,active:musicAvailable,timeout:55000,update(item,view){
    answers.music.setLocalQueue(view)
    if(!active||stopping)return
    const t=item?.selection?.track
-   emit('playback',{state:item?(item.paused?'已暂停':'正在播放'):view.held?'已暂停 · 等待继续':mode==='live'&&!musicConnection?.ready?'音乐端重连中':'等待内置点歌',title:t?.title||'暂无播放',artist:t?.artists?.join(' / ')||'内置播放器',album:t?.album,artwork:item?.artwork,cover:coverUrl(t?.cover),label:item?.label,...view})
+   emit('playback',{state:item?(item.paused?'已暂停':'正在播放'):view.held?'已暂停 · 等待继续':mode==='live'&&!musicConnection?.ready?'音乐端重连中':'等待内置点歌',title:t?.title||'暂无播放',artist:t?.artists?.join(' / ')||'内置播放器',album:[t?.source,t?.album].filter(Boolean).join(' · '),artwork:item?.artwork,cover:coverUrl(t?.cover),label:item?.label,...view})
   },failed(item,error){emit('receipt',{key:item.key,state:'播放失败'});log('内置播放 · '+error,'注意')},recovering(item,error){emit('receipt',{key:item.key,state:'等待恢复'});log('内置播放 · '+error,'注意')},started(item){
    updates.start(item)
    songs.commit(item.cmd,item.selection,item.previous)
@@ -202,7 +205,7 @@ async function start(cfg){
    const song=songs.read()||item.selection
    song.awaiting=false
    answers.music.submit(item.uid,song,item.label,false,{internal:true})
-   if(!item.previous&&!item.direct)rules.confirmed({uid:item.uid,item:song,label:item.label})
+   if(!item.previous&&!item.direct&&trackRef(String(item.id))?.provider==='netease')rules.confirmed({uid:item.uid,item:song,label:item.label})
    showInternal(item,'正在播放')
   },changed(item,state){
    if(state==='已停止')updates.reset()
@@ -298,7 +301,7 @@ async function start(cfg){
   throw Error('当前没有已加载的歌单，请先播放一个歌单或在成员管理中绑定歌单')
  }
  const panel=musicPanel({
-  availability:()=>({active:active&&!stopping&&client.channelID===target,online:musicOnline,live:mode==='live',paused:queue.isPaused()}),
+  availability:()=>({internal,active:active&&!stopping&&client.channelID===target,online:musicOnline,live:mode==='live',paused:queue.isPaused()}),
   clear(){picker?.clearCache?.();local?.clearPlaylistCache?.();tracker.clearBlocked()},
   async save(action,record,selection){
    const response=await rules.command(action,record.owner,{uid:record.owner,item:selection},'',true)
@@ -369,7 +372,7 @@ async function start(cfg){
  const control=r=>Boolean(internal&&['clear','stop','reshuffle'].includes(r?.command))||/^!(?:x|s|stop|go|now|fm|mode .+)$/.test(r?.command||'')
  function notice(job,text){
   if(!current(job))return
-  const line='【大肥鱼】@'+job.display+' '+text
+  const line='【DeepSpeak】@'+job.display+' '+text
   if(mode==='live')Promise.resolve(ts.sendChannelMessage(client,line)).catch(()=>log('队列提示发送失败','注意'))
   else log('文字预览 · '+line)
  }
@@ -415,6 +418,8 @@ async function start(cfg){
   const request=internal?queueRequest(text):{}
   if((request.command||request.when)&&!allowed)return notice(job,'文字点歌与控制已关闭。')
   if(request.text)text=request.text
+  const sourceChoice=sourceRequest(text.replace(/^播放(?=(?:用|在|从))/,'').replace(/^大肥鱼[，,\s]*/,''))
+  if(sourceChoice&&sourceChoice.provider!=='netease'&&!internal)return notice(job,'QQ 音乐与酷狗本地音源需要启用内置播放器。')
   const snapshot=songs.read()
   const ref=answers.music.resolve(job.uid,text)
   const previous=ref.info?ref.item:snapshot
@@ -431,7 +436,7 @@ async function start(cfg){
   const action=preferenceCommand(text)
   if(action&&!allowed)return notice(job,'文字点歌与控制已关闭。')
   const selected=action?await rules.command(action,job.uid,answers.music.own(job.uid),text,mode==='live'):allowed&&musicOnline?options.take(job.uid,text):null
-  const special=request.command?{command:request.command}:selected||(linkOf(text)?null:await book.resolve(job.uid,text))
+  const special=request.command?{command:request.command}:sourceChoice?{query:sourceChoice.query,prefix:"w"}:selected||(linkOf(text)?null:await book.resolve(job.uid,text))
   if(!fresh())return
   if(special?.localAnswer){
    if(qa||job.source==="text")await answers.speak(text,fresh,{job,localAnswer:special.localAnswer,member,online:musicOnline,last:previous})
@@ -474,10 +479,28 @@ async function start(cfg){
   }
   let cmd
   const valid=()=>fresh()&&musicOnline&&(!r.change||songs.read()===snapshot)
-  try{cmd=await picker(r,valid)}
+  function selectLocal(provider){
+   if(!internal||!r.query||r.playlistSong||r.change||r.replay)return false
+   const track=sources.match(r.query,provider)
+   if(!track)return false
+   r.selection={goal:{title:track.title,artist:track.artists[0]},track,sourceStrict:!!sourceChoice}
+   r.basis=track.source+' · 授权本地音源'
+   cmd=songCommand(track.id,r.prefix==='wn')
+   return true
+  }
+  try{
+   if(sourceChoice&&sourceChoice.provider!=='netease'){
+    if(!selectLocal(sourceChoice.provider))throw Error(sourceLabels[sourceChoice.provider]+' 暂无唯一匹配的授权本地歌曲，请导入音源清单并注明歌手')
+   }else if(!sourceChoice&&['qq','kugou'].includes(sources.preference)&&selectLocal(sources.preference)){}
+   else{
+    try{cmd=await picker(r,valid)}
+    catch(e){if(sourceChoice||sources.preference==='netease'||!valid()||!selectLocal('auto'))throw e}
+    if(!cmd&&!r.pendingChoice&&!sourceChoice&&sources.preference!=='netease')selectLocal('auto')
+   }
+  }
   catch(e){
    if(!fresh())return
-   record('选曲失败','',e.message);log('未发送 · '+e.message,'注意')
+   record('选曲失败','',e.message);log('未发送 · '+e.message,'注意');if(sourceChoice)notice(job,e.message)
    if(r.playlistSong&&(qa||job.source==='text'))await answers.speak(text,fresh,{job,member,online:musicOnline,last:previous,localAnswer:e.message})
    if(r.review&&!r.onlyRemix&&(qa||job.source==='text'))await answers.speak(text,fresh,{job,member,online:musicOnline,last:previous,localAnswer:'这次没能核实到对应录音。可以再告诉我歌手或原文歌名吗？'})
    if(r.onlyRemix&&(qa||job.source==='text'))await answers.speak(text,fresh,{job,member,online:musicOnline,last:previous,localAnswer:'只找到混音版，没有替你播放。想听混音版的话，请再说一次歌名并注明混音版。'})
@@ -495,7 +518,7 @@ async function start(cfg){
   }
   if(!cmd)return
   delete r.lookupPreference
-  if(mode==='live'&&r.selection&&!r.replay&&tracker.blocked(r.selection.track.id)){
+  if(mode==='live'&&r.selection&&trackRef(String(r.selection.track.id))?.provider==='netease'&&!r.replay&&tracker.blocked(r.selection.track.id)){
    const alternative=backups(r).find(x=>!tracker.blocked(x.id))
    if(!alternative){record('未发送','','近期歌姬反馈此录音不可用');return log('近期无可用录音 · 已停止','注意')}
    r.selection={...r.selection,track:alternative}
@@ -555,9 +578,9 @@ async function start(cfg){
   }
   if(mode!=='list'){
    if(mode!=='check'&&mode!=='probe'&&!cfg.key)throw Error('请在本机输入 DeepSeek API Key')
-   if(['live','dry'].includes(mode)&&cfg.chat!==false)log('频道文字 · 仅响应 @大肥鱼 加空格和问题')
+   if(['live','dry'].includes(mode)&&cfg.chat!==false)log('频道文字 · 响应 @DeepSpeak 或 @大肥鱼 加空格和问题')
    if(qa)log('频道共享记忆 · 最近 20 轮 · 30 分钟无问答后清空 · 每次仍需唤醒')
-   log('加载本地大肥鱼唤醒模型 · 1.0.4 · 15 秒指令窗口')
+   log('加载本地大肥鱼唤醒模型 · 1.1.0 · 15 秒指令窗口')
    worker=new Worker(new URL('./ds-worker.mjs',import.meta.url))
    worker.on('error',fail)
    worker.on('exit',()=>{if(!stopping)fail(Error('语音模块已退出'))})
@@ -622,7 +645,7 @@ async function start(cfg){
  const file=path.join(home,'bot.identity')
  const identity=fs.existsSync(file)?api.parseIdentity(fs.readFileSync(file,'utf8')):await api.generateIdentity(12,{signal:AbortSignal.timeout(20000)})
  if(!fs.existsSync(file))fs.writeFileSync(file,identity.export(),{flag:'wx',mode:0o600})
- client=new api.Client(identity,cfg.server,'大肥鱼',{
+ client=new api.Client(identity,cfg.server,'DeepSpeak',{
   serverPassword:cfg.pass||undefined,
   reconnect:mode==='list'?undefined:{backoff:{initialDelayMs:3000,maxDelayMs:60000,factor:2,jitter:0.2,maxAttempts:0}},
   trace:{reconnectScheduled:({attempt,delayMs})=>{if(!stopping)log('TS 断线 · 第 '+attempt+' 次重连将在 '+Math.ceil(delayMs/1000)+' 秒后进行','注意')}}
@@ -686,7 +709,7 @@ async function start(cfg){
    api.muteClients?.(client,[own[0]]).catch(()=>log('独立音乐接收静音未成功 · 仍按 UID 排除','注意'))
   }
   if(!own){ownMusicUID='';ownMusicClientID=null}
-  const snapshot=JSON.stringify([...roster].filter(([id,p])=>id!==client.clientID&&p.uid!==music&&p.uid!==ownMusicUID&&p.name!==MUSIC_NAME&&p.name!=='超级歌姬'&&p.name!=='大肥鱼').map(([,p])=>({uid:p.uid,name:String(p.name||'')})))
+  const snapshot=JSON.stringify([...roster].filter(([id,p])=>id!==client.clientID&&p.uid!==music&&p.uid!==ownMusicUID&&p.name!==MUSIC_NAME&&p.name!=='超级歌姬'&&p.name!=='大肥鱼'&&p.name!=='DeepSpeak').map(([,p])=>({uid:p.uid,name:String(p.name||'')})))
   if(snapshot!==rosterTag){rosterTag=snapshot;packet('peers',{items:JSON.parse(snapshot)},'PEERS '+Buffer.from(snapshot).toString('base64'))}
   if(!found&&cfg.music?.trim())music=cfg.music.trim()
   const musicId=found?[...peers].find(([,p])=>p.uid===music)?.[0]:null

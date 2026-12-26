@@ -96,7 +96,7 @@ partial class Fish {
  }
  void InitCompact(Forms.ContextMenuStrip menu){
   using(var file=Asset("Compact.xaml"))card=(Border)XamlReader.Load(file);
-  mini=new Window{Title="大肥鱼 · 迷你模式",WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
+  mini=new Window{Title="DeepSpeak · 迷你模式",WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
    AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,Topmost=true,Width=360,Height=124,Content=card,ShowActivated=false};
   M<Image>("FishFace").Source=Icon;
   mini.Closing+=(s,e)=>{if(!closing){e.Cancel=true;mini.Hide();}};
@@ -134,7 +134,7 @@ partial class Fish {
   M<Button>("Queue").Content="任务 "+jobs.Count;
   M<Button>("Pin").Content=mini.Topmost?"已置顶":"置顶";
   mini.Opacity=1-alpha*.1;M<Button>("Alpha").Content=(100-10*alpha)+"%";
-  M<TextBlock>("Caption").Text="大肥鱼  /  "+(paused?"已暂停":String.IsNullOrEmpty(badge)?"未连接":badge);
+  M<TextBlock>("Caption").Text="DeepSpeak  /  "+(paused?"已暂停":String.IsNullOrEmpty(badge)?"未连接":badge);
   M<TextBlock>("Activity").Text=N<TextBlock>("Headline").Text;
   M<System.Windows.Shapes.Ellipse>("Signal").Fill=ColorOf(paused?"#E99825":connected?"#16BB88":"#8298B6");
   bool pulse=(listening.Count>0||jobs.Count>0)&&SystemParameters.ClientAreaAnimation;
